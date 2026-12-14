@@ -1,0 +1,41 @@
+.segmented-control {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    .label {
+        font-size: 1.6rem;
+    }
+
+    .segment-btn {
+        display: flex;
+        padding: 4px 6px;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+
+        border: none;
+        outline: none;
+
+        border-bottom: 2px solid $primaryLightButtonColor;
+        transition: all 0.2s ease;
+
+        color: $white-font-text-muted;
+
+        &.active {
+            color: $white-font-text;
+            background: $primaryButtonAccent;
+            box-shadow: $behind-shadow;
+
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+
+            border-bottom: 2px solid
+                color-mix(in srgb, var(--theme-color) 75%, transparent);
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "appId": "com.raresmuntean.trucknav",
+    "directories": {
+        "buildResources": "resources"
+    },
+    "files": [
+        "assets/**/*",
+        "build/**/*",
+        "capacitor.config.*",
+        "app/**/*",
+        "!public/debug-roadnetwork/europe-route-graph.geojson"
+    ],
+    "publish": null,
+    "extraResources": [
+        {
+            "from": "bin",
+            "to": "bin",
+            "filter": ["**/*"]
+        }
+    ],
+    "nsis": {
+        "include": "installer.nsh",
+        "oneClick": false,
+        "perMachine": true,
+        "allowElevation": true,
+        "allowToChangeInstallationDirectory": true,
+        "installerIcon": "assets/TruckNavIconOutline.ico",
+        "uninstallerIcon": "assets/TruckNavIconOutline.ico"
+    },
+    "win": {
+        "target": "nsis",
+        "icon": "assets/TruckNavIconOutline.png"
+    },
+    "mac": {
+        "category": "your.app.category.type",
+        "target": "dmg"
+    }
+}

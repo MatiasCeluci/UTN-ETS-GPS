@@ -1,0 +1,45 @@
+// UI theme colors are CSS variables so the theme can change at runtime
+// (Clásico / Negro OLED / Pampa nocturna). Values are set in Settings.ts.
+$primaryBackgroundColor: var(--ui-bg, #232323);
+$primaryColor: var(--ui-primary, #2d2d2d);
+$primaryAccentColor: var(--ui-accent, #333333);
+$primaryLightButtonColor: var(--ui-light-btn, #373737);
+
+$primaryButtonAccent: var(--ui-btn-accent, #272727);
+
+$white-font-text: #f2f2f2;
+$white-font-text-muted: #b5b5b5;
+
+$red-color: #dd4a34;
+$green-color: #0ea674;
+$warning-color: #f59e0b;
+$blue-color: #7dd3fc;
+
+$notification-height: 2rem;
+
+$map-z-index: 0;
+$ui-z-index: 5;
+$search-results-index: 6;
+$ui-priority-index: 10;
+$popup-panel-index: 11;
+$bottom-pill-z-index: 12;
+$sheet-slide-z-index: 13;
+$above-ui-priority-index: 15;
+$sheet-z-index: 99;
+$loading-win-z-index: 999;
+
+$el-border-design: 1px solid $primaryAccentColor;
+$el-box-shadow-design: inset 0 1px $primaryAccentColor;
+$behind-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+
+$menu-item-gradient: linear-gradient(
+    to right,
+    color-mix(in srgb, $primaryColor 90%, transparent) 15%,
+    color-mix(in srgb, $primaryColor 40%, transparent) 45%
+);
+
+$default-border-radius: 6px;
+
+$css-transition-bezier: cubic-bezier(0.16, 1, 0.3, 1);
+
+$sheet-view-content-height: 22rem;

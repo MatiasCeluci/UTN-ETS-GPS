@@ -1,0 +1,8 @@
+.game-select-section {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+}
