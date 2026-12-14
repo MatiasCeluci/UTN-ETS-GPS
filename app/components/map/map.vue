@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { applyMapPalette, getMapPalette } from "~/assets/utils/map/mapPalette";
 import { motion, type PanInfo } from "motion-v";
 import { ref, onMounted, shallowRef, Transition } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -127,6 +128,10 @@ const {
     routeDistance,
     routeEtaHours,
     routeEtaMinutes,
+    routeEtaGameHours,
+    routeEtaGameMinutes,
+    routeEtaRealHours,
+    routeEtaRealMinutes,
     isCalculating: isCalculatingRoute,
     isWorkerReady,
     initWorkerData,
@@ -431,6 +436,24 @@ watch(
         if (map.value.getLayer("roads")) {
             map.value.setPaintProperty("roads", "line-color", newColor);
         }
+    },
+);
+
+// Keep the whole Apple-style palette in sync with theme / color changes.
+watch(
+    () => [
+        activeSettings.value.backgroundColor,
+        activeSettings.value.landColor,
+        activeSettings.value.roadColor,
+        activeSettings.value.routeColor,
+        activeSettings.value.themeColor,
+    ],
+    () => {
+        if (!map.value) return;
+        // Run after the per-color watchers above so the palette wins.
+        nextTick(() =>
+            applyMapPalette(map.value, getMapPalette(activeSettings.value)),
+        );
     },
 );
 
@@ -978,7 +1001,9 @@ watch(
                             :distance-to-next-turn="nextTurnDistance"
                             key="maneuver"
                             :next-instruction="
-                                fullRouteDirections[1]?.text ||
+                                (fullRouteDirections[1]?.voiceKey
+                                    ? t(`turn.${fullRouteDirections[1].voiceKey}`)
+                                    : fullRouteDirections[1]?.text) ||
                                 t('map.followRoute')
                             "
                         />
@@ -1149,8 +1174,10 @@ watch(
                                 "
                                 :distance-unit="distanceUnit"
                                 :is-route-active="isRouteActive"
-                                :route-eta-hours="routeEtaHours"
-                                :route-eta-minutes="routeEtaMinutes"
+                                :route-eta-hours="routeEtaGameHours"
+                                :route-eta-minutes="routeEtaGameMinutes"
+                                :route-eta-real-hours="routeEtaRealHours"
+                                :route-eta-real-minutes="routeEtaRealMinutes"
                                 :is-slide-sheet-opened="!isSheetHidden"
                                 @click="toggleIsSheetHidden"
                             />
@@ -1169,8 +1196,10 @@ watch(
                         :stops-names="stopsNames"
                         v-model:is-sheet-hidden="isSheetHidden"
                         :route-distance-converted="routeDistanceConverted"
-                        :route-eta-hours="routeEtaHours"
-                        :route-eta-minutes="routeEtaMinutes"
+                        :route-eta-hours="routeEtaGameHours"
+                        :route-eta-minutes="routeEtaGameMinutes"
+                        :route-eta-real-hours="routeEtaRealHours"
+                        :route-eta-real-minutes="routeEtaRealMinutes"
                         :is-route-active="isRouteActive"
                         @update:add-stop-clicked="toggleAddStopClicked"
                         @update:reset-job-clicked="resetJob"

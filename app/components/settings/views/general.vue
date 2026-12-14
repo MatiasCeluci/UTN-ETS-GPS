@@ -55,47 +55,47 @@ const languageItems = computed(() => [
         icon: "flag:us-4x3",
     },
     {
-        label: "German",
+        label: "Deutsch",
         value: "de" as LocaleCode,
         icon: "flag:de-4x3",
     },
     {
-        label: "Dutch",
+        label: "Nederlands",
         value: "nl" as LocaleCode,
         icon: "flag:nl-4x3",
     },
     {
-        label: "Czech",
+        label: "Čeština",
         value: "cs" as LocaleCode,
         icon: "flag:cz-4x3",
     },
     {
-        label: "Slovak",
+        label: "Slovenčina",
         value: "sk" as LocaleCode,
         icon: "flag:sk-4x3",
     },
     {
-        label: "Romanian",
+        label: "Română",
         value: "ro" as LocaleCode,
         icon: "flag:ro-4x3",
     },
     {
-        label: "Korean",
+        label: "한국어",
         value: "ko" as LocaleCode,
         icon: "flag:kr-4x3",
     },
     {
-        label: "French",
+        label: "Français",
         value: "fr" as LocaleCode,
         icon: "flag:fr-4x3",
     },
     {
-        label: "Russian",
+        label: "Русский",
         value: "ru" as LocaleCode,
         icon: "flag:ru-4x3",
     },
     {
-        label: "Chinese",
+        label: "中文",
         value: "zh" as LocaleCode,
         icon: "flag:cn-4x3",
     },
@@ -104,7 +104,7 @@ const languageItems = computed(() => [
 const fpsOptions = computed(() => [
     { label: "30", value: 30 },
     { label: "60", value: 60 },
-    { label: "Native", value: 0 },
+    { label: t("extra.native"), value: 0 },
 ]);
 
 const currentLanguageLabel = computed(() => {
@@ -274,7 +274,7 @@ onMounted(async () => {
                         <div class="option-title">
                             <div class="icon-wrapper">
                                 <Icon
-                                    name="lucide:route-arrow-right"
+                                    name="lucide:route"
                                     class="icon"
                                 />
                             </div>

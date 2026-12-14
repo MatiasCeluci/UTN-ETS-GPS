@@ -92,3 +92,22 @@
 .free-roam {
     font-size: 1.6rem;
 }
+
+/* Game + real ETA shown together */
+.route-info .eta-pair {
+    align-items: center;
+
+    .eta-icon {
+        flex-shrink: 0;
+        width: 0.85em;
+        height: 0.85em;
+        font-size: 0.85em;
+        margin-right: 0.15rem;
+        color: var(--theme-color);
+        align-self: center;
+    }
+
+    &.real .eta-icon {
+        color: $white-font-text-muted;
+    }
+}

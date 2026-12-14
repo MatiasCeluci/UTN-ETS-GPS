@@ -39,9 +39,19 @@ const displayRemainingMinutes = computed(() => {
     return remainingTime.value;
 });
 
+// Game time is the main value; real time is always shown next to it.
 const remainingTimeObj = computed(() =>
-    formatRemainingTime(displayRemainingMinutes.value),
+    formatRemainingTime(Math.max(0, remainingTime.value)),
 );
+
+const remainingRealObj = computed(() => {
+    const highwayScale =
+        mapScaleConfig.value?.ruralScale ||
+        (settings.value.selectedGame === "ats" ? 20 : 19);
+    return formatRemainingTime(
+        Math.max(0, Math.round(remainingTime.value / highwayScale)),
+    );
+});
 </script>
 
 <template>
@@ -110,6 +120,17 @@ const remainingTimeObj = computed(() =>
                         <div class="time">
                             <span class="cargo-value">{{
                                 remainingTimeObj.mins
+                            }}</span>
+                            <span class="unit white">m</span>
+                        </div>
+                        <div class="time real-time" :title="t('time.real')">
+                            <Icon name="lucide:clock-3" class="real-icon" />
+                            <span v-if="remainingRealObj.hours !== '0' && remainingRealObj.hours !== 0" class="cargo-value">{{
+                                remainingRealObj.hours
+                            }}</span>
+                            <span v-if="remainingRealObj.hours !== '0' && remainingRealObj.hours !== 0" class="unit white">h</span>
+                            <span class="cargo-value">{{
+                                remainingRealObj.mins
                             }}</span>
                             <span class="unit white">m</span>
                         </div>

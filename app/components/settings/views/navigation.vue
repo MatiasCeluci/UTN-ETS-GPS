@@ -23,6 +23,35 @@ const hasDrawTurnNavigation = computed(
     () => activeSettings.value.drawTurnNavigation === true,
 );
 
+const voiceOutputOptions = computed(() => [
+    { label: t("voiceUi.phone"), value: "device" },
+    { label: t("voiceUi.pc"), value: "pc" },
+]);
+
+const voiceTestState = ref<"" | "ok" | "fail">("");
+
+async function testVoice() {
+    voiceTestState.value = "";
+    const { speak, speakOnPc } = await import(
+        "~/assets/utils/routing/voiceSpeaker"
+    );
+    const lang = settings.value.locale === "en" ? "en-US" : "es-AR";
+    const text = t("voice.test");
+    const isElectron = !!(window as any).electronAPI;
+
+    if (settings.value.voiceOutput === "pc" && !isElectron) {
+        if (!settings.value.savedIP) {
+            voiceTestState.value = "fail";
+            return;
+        }
+        const ok = await speakOnPc(settings.value.savedIP, text, lang);
+        voiceTestState.value = ok ? "ok" : "fail";
+        return;
+    }
+    speak(text, { lang, output: "device" });
+    voiceTestState.value = "ok";
+}
+
 const routeTimeOptions = computed(() => [
     { label: t("settings.gameTime"), value: "game" as RouteTimeMode },
     { label: t("settings.realTime"), value: "real" as RouteTimeMode },
@@ -147,6 +176,60 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                         <Switch :is-active="hasVoiceNavigation" />
                     </div>
 
+                    <template v-if="hasVoiceNavigation">
+                        <div class="small-separator"></div>
+
+                        <div class="option setting stacked">
+                            <div class="option-title">
+                                <div class="icon-wrapper">
+                                    <Icon name="lucide:headphones" class="icon" />
+                                </div>
+
+                                <p>{{ t("voiceUi.output") }}</p>
+                            </div>
+
+                            <SegmentedControl
+                                size="normal"
+                                :options="voiceOutputOptions"
+                                :model-value="settings.voiceOutput"
+                                @update:model-value="
+                                    updateGlobal('voiceOutput', $event)
+                                "
+                            />
+                        </div>
+
+                        <p class="voice-hint">
+                            {{
+                                settings.voiceOutput === "pc"
+                                    ? t("voiceUi.pcHint")
+                                    : t("voiceUi.phoneHint")
+                            }}
+                        </p>
+
+                        <div class="option setting stacked" @click="testVoice">
+                            <div class="option-title">
+                                <div class="icon-wrapper">
+                                    <Icon name="lucide:volume-2" class="icon" />
+                                </div>
+
+                                <p>{{ t("voiceUi.test") }}</p>
+                            </div>
+
+                            <span
+                                v-if="voiceTestState"
+                                class="voice-test-state"
+                                :class="voiceTestState"
+                            >
+                                {{
+                                    voiceTestState === "ok"
+                                        ? t("voiceUi.testOk")
+                                        : t("voiceUi.testFail")
+                                }}
+                            </span>
+                            <Icon v-else name="lucide:play" class="play-icon" />
+                        </div>
+                    </template>
+
                     <div class="small-separator"></div>
 
                     <div
@@ -177,7 +260,7 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                         <div class="option-title">
                             <div class="icon-wrapper">
                                 <Icon
-                                    name="lucide:route-arrow-right"
+                                    name="lucide:route"
                                     class="icon"
                                 />
                             </div>
@@ -206,7 +289,7 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                     <div class="items-wrapper-stacked">
                         <div class="preview-increase">
                             <IncreaseOption
-                                option-title="App Sizing"
+                                :option-title="t('extra.appSizing')"
                                 setting-name="uiScale"
                                 :max-value="125"
                                 :min-value="80"
@@ -398,3 +481,30 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
         </Transition>
     </div>
 </template>
+
+<style lang="scss" scoped>
+.voice-hint {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: $white-font-text-muted;
+    padding: 0 1.4rem 0.6rem;
+}
+
+.voice-test-state {
+    font-size: 1.3rem;
+    font-weight: 600;
+
+    &.ok {
+        color: var(--theme-color);
+    }
+
+    &.fail {
+        color: $warning-color;
+    }
+}
+
+.play-icon {
+    color: var(--theme-color);
+    font-size: 1.8rem;
+}
+</style>

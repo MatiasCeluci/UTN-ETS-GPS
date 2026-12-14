@@ -1,4 +1,5 @@
 import type { Map as MapLibreGl, StyleSpecification } from "maplibre-gl";
+import { getMapPalette } from "~/assets/utils/map/mapPalette";
 import {
     blendWithBg,
     darkenColor,
@@ -125,7 +126,7 @@ export async function initializeMap(
                 type: "background",
                 paint: {
                     "background-color":
-                        activeSettings.value.backgroundColor ?? "#24467b",
+                        getMapPalette(activeSettings.value).sea ?? "#24467b",
                 },
             },
         ],
@@ -257,6 +258,7 @@ export async function initializeMap(
 
     map.on("load", async () => {
         const fontOffset = settings.value.mapElFontScale;
+        const pal = getMapPalette(activeSettings.value);
 
         map.addSource("all-data", {
             type: "vector",
@@ -270,7 +272,8 @@ export async function initializeMap(
             source: "all-data",
             "source-layer": "water",
             paint: {
-                "fill-color": activeSettings.value?.landColor ?? "#272d39",
+                "fill-color": pal.land,
+                "fill-antialias": true,
             },
         });
 
@@ -282,15 +285,71 @@ export async function initializeMap(
                 source: "all-data",
                 "source-layer": "countries",
                 paint: {
-                    "fill-color": activeSettings.value?.landColor
-                        ? darkenColor(activeSettings.value.landColor, 0.4)
-                        : "#3d546e",
-                    "fill-opacity": 0.4,
+                    "fill-color": pal.countryTint,
+                    "fill-opacity": pal.countryTintOpacity,
+                    "fill-outline-color": pal.stateBorder,
                 },
             });
         }
 
-        // THICK ROADS
+        // ROADS (Apple Maps style: soft outline + clean fill)
+        const roadWidth: any = [
+            "interpolate",
+            ["exponential", 1.6],
+            ["zoom"],
+            5,
+            0.6,
+            8,
+            1.6,
+            10,
+            5,
+            11,
+            11,
+            13,
+            22,
+            15,
+            40,
+        ];
+        const casingWidth: any = [
+            "interpolate",
+            ["exponential", 1.6],
+            ["zoom"],
+            5,
+            0.9,
+            8,
+            2.6,
+            10,
+            7.5,
+            11,
+            14.5,
+            13,
+            27,
+            15,
+            48,
+        ];
+
+        map.addLayer({
+            id: "roads-casing",
+            type: "line",
+            source: `${settings.value.selectedGame}`,
+            "source-layer": `${settings.value.selectedGame}`,
+            minzoom: 7,
+            layout: { "line-join": "round", "line-cap": "round" },
+            paint: {
+                "line-color": pal.roadCasing,
+                "line-width": casingWidth,
+                "line-opacity": [
+                    "interpolate",
+                    ["linear"],
+                    ["zoom"],
+                    7,
+                    0,
+                    8,
+                    1,
+                ],
+            },
+        });
+
         map.addLayer({
             id: "roads",
             type: "line",
@@ -301,24 +360,8 @@ export async function initializeMap(
                 "line-cap": ["step", ["zoom"], "butt", 8, "round"],
             },
             paint: {
-                "line-color": activeSettings.value?.roadColor
-                    ? activeSettings.value.roadColor
-                    : "#4a5f7a",
-                "line-width": [
-                    "interpolate",
-                    ["linear"],
-                    ["zoom"],
-                    5,
-                    0.5,
-                    9,
-                    2,
-                    10,
-                    9,
-                    11,
-                    16,
-                    13,
-                    24,
-                ],
+                "line-color": pal.road,
+                "line-width": roadWidth,
                 "line-opacity": 1,
             },
         });
@@ -331,22 +374,8 @@ export async function initializeMap(
                 source: "all-data",
                 "source-layer": "mapareas",
                 paint: {
-                    "fill-color": [
-                        "match",
-                        ["get", "color"],
-                        0,
-                        "#3d546e",
-                        1,
-                        "#4a5f7a",
-                        2,
-                        "#556b7f",
-                        3,
-                        "#6b7f93",
-                        4,
-                        "#7d93a7",
-                        "#3d546e",
-                    ],
-                    "fill-opacity": 0.5,
+                    "fill-color": pal.areas,
+                    "fill-opacity": 0.9,
                 },
             });
         }
@@ -370,15 +399,9 @@ export async function initializeMap(
                     "fill-color": [
                         "match",
                         ["get", "color"],
-                        0,
-                        color0,
-                        1,
-                        color0,
                         2,
-                        color1,
-                        3,
-                        color0,
-                        "#3d546e",
+                        pal.prefabCompany,
+                        pal.prefabArea,
                     ],
                 },
                 minzoom: 8,
@@ -402,7 +425,10 @@ export async function initializeMap(
                     "text-ignore-placement": false,
                 },
                 paint: {
-                    "text-color": "#ffffff",
+                    "text-color": pal.labelVillage,
+                    "text-halo-color": pal.labelHalo,
+                    "text-halo-width": 1.4,
+                    "text-halo-blur": 0.3,
                 },
                 minzoom: 9,
             });
@@ -416,9 +442,10 @@ export async function initializeMap(
                 source: "all-data",
                 "source-layer": "states",
                 paint: {
-                    "line-color": "#3d546e",
-                    "line-width": 2,
-                    "line-opacity": 0.4,
+                    "line-color": pal.stateBorder,
+                    "line-width": 1.2,
+                    "line-opacity": 0.6,
+                    "line-dasharray": [3, 2],
                 },
             });
         }
@@ -460,8 +487,7 @@ export async function initializeMap(
 
         // 3D BUILDING FOOTPRINTS
         if (hasAllDataLayer("footprints")) {
-            const landCol = activeSettings.value?.landColor;
-            const buildingColor = lightenColor(landCol, 0.08);
+            const buildingColor = pal.building;
 
             map.addLayer(
                 {
@@ -520,7 +546,7 @@ export async function initializeMap(
                             : "none",
                     },
                     paint: {
-                        "fill-extrusion-color": prefabBuildingColor,
+                        "fill-extrusion-color": pal.companyBuilding,
                         "fill-extrusion-height": 160,
                         "fill-extrusion-base": 0,
                         "fill-extrusion-vertical-gradient": true,
@@ -582,10 +608,10 @@ export async function initializeMap(
                 "text-ignore-placement": false,
             },
             paint: {
-                "text-color": "#ffffff",
-
-                "text-halo-color": "#ffffff",
-                "text-halo-width": 0.3,
+                "text-color": pal.labelCity,
+                "text-halo-color": pal.labelHalo,
+                "text-halo-width": 1.6,
+                "text-halo-blur": 0.3,
             },
             minzoom: 6,
             maxzoom: 12,
@@ -608,8 +634,10 @@ export async function initializeMap(
                 "text-ignore-placement": false,
             },
             paint: {
-                "text-color": "#ffffff",
-                "text-halo-color": "#ffffff",
+                "text-color": pal.labelCapital,
+                "text-halo-color": pal.labelHalo,
+                "text-halo-width": 1.8,
+                "text-halo-blur": 0.3,
             },
 
             minzoom: 6,
@@ -623,7 +651,8 @@ export async function initializeMap(
             source: "all-data",
             "source-layer": "countrynames",
             layout: {
-                "text-field": ["get", "name"],
+                "text-field": ["upcase", ["get", "name"]],
+                "text-letter-spacing": 0.12,
                 "text-size": 20 + fontOffset,
                 "text-font": [activeSettings.value.fontFamily || "Jakarta"],
                 "text-anchor": "bottom",
@@ -632,9 +661,9 @@ export async function initializeMap(
                 "text-ignore-placement": false,
             },
             paint: {
-                "text-color": "#ffffff",
-                "text-halo-color": "#ffffff",
-                "text-halo-width": 0.5,
+                "text-color": pal.labelCountry,
+                "text-halo-color": pal.labelHalo,
+                "text-halo-width": 1.4,
             },
             minzoom: 5,
             maxzoom: 6,

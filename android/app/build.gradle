@@ -8,11 +8,11 @@ android {
     namespace = "com.munteanrares.ets2gps"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.munteanrares.ets2gps.es"
+        applicationId "ar.utn.etsgps"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "0.8.0-es"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

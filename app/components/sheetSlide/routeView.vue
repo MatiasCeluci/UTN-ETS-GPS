@@ -12,10 +12,18 @@ function getEtaString(mode: RouteMode) {
     const fallbackOption = props.routeOptions.find((ro) => ro.mode === "best");
     const currentOption = props.routeOptions.find((ro) => ro.mode === mode);
 
-    const hours = currentOption?.etaHours ?? fallbackOption?.etaHours;
-    const minutes = currentOption?.etaMinutes ?? fallbackOption?.etaMinutes;
+    const opt = currentOption ?? fallbackOption;
+    const gh = opt?.gameEtaHours ?? opt?.etaHours;
+    const gm = opt?.gameEtaMinutes ?? opt?.etaMinutes;
+    const rh = opt?.realEtaHours;
+    const rm = opt?.realEtaMinutes;
 
-    return `${hours}h ${minutes}m`;
+    // Game time first, then real time (both always shown).
+    const fmt = (h?: string, m?: string) =>
+        h && h !== "0" ? `${h}h ${m}m` : `${m ?? 0}m`;
+    return rh !== undefined
+        ? `${fmt(gh, gm)} ${t("time.gameShort")} · ${fmt(rh, rm)} ${t("time.realShort")}`
+        : fmt(gh, gm);
 }
 
 function getDistance(mode: RouteMode) {

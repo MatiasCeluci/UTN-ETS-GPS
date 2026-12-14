@@ -3,9 +3,9 @@ import type { GameType } from "~/types";
 export type UnitSystem = "metric" | "imperial";
 export type TextTheme = "light" | "dark";
 export type RouteTimeMode = "game" | "real";
-export type UiComponent = "speed" | "speedLimit" | "details-cards";
+export type UiComponent = "speed" | "speedLimit" | "clocks" | "details-cards";
 export type RouteMode = "best" | "shortest" | "scenic";
-export type UiTheme = "classic" | "oled" | "pampa";
+export type UiTheme = "appleDark" | "appleLight" | "classic" | "oled" | "pampa";
 
 interface UiPalette {
     bg: string;
@@ -16,6 +16,20 @@ interface UiPalette {
 }
 
 export const UI_PALETTES: Record<UiTheme, UiPalette> = {
+    appleDark: {
+        bg: "#1c1c1e",
+        primary: "#2c2c2e",
+        accent: "#3a3a3c",
+        lightBtn: "#3a3a3c",
+        btnAccent: "#242426",
+    },
+    appleLight: {
+        bg: "#1c1c1e",
+        primary: "#2c2c2e",
+        accent: "#3a3a3c",
+        lightBtn: "#3a3a3c",
+        btnAccent: "#242426",
+    },
     classic: {
         bg: "#232323",
         primary: "#2d2d2d",
@@ -54,6 +68,30 @@ type PresetColors = Pick<
 >;
 
 export const THEME_PRESETS: Record<UiTheme, PresetColors> = {
+    appleDark: {
+        themeColor: "#0a84ff",
+        textColor: "light",
+        routeColor: "#0a84ff",
+        backgroundColor: "#1d3047",
+        landColor: "#2a2d33",
+        roadColor: "#6b7280",
+        arrowColor: "#0a84ff",
+        discColor: "#1c1c1e",
+        rimColor: "#ffffff",
+        glowColor: "#0a84ff",
+    },
+    appleLight: {
+        themeColor: "#0a84ff",
+        textColor: "light",
+        routeColor: "#0a84ff",
+        backgroundColor: "#a5d3f6",
+        landColor: "#f2efe8",
+        roadColor: "#ffffff",
+        arrowColor: "#0a84ff",
+        discColor: "#ffffff",
+        rimColor: "#d1d1d6",
+        glowColor: "#0a84ff",
+    },
     classic: {
         themeColor: "#0ea674",
         textColor: "dark",
@@ -150,6 +188,7 @@ export interface AppSettingsState {
     locale: LocaleCode;
     uiTheme: UiTheme;
     recentIPs: string[];
+    voiceOutput: "device" | "pc";
     routeTimeMode: RouteTimeMode;
     uiScale: number;
     mapElFontScale: number;
@@ -160,7 +199,7 @@ export interface AppSettingsState {
 }
 
 const DEFAULT_PROFILE: GameProfile = {
-    ...THEME_PRESETS.pampa,
+    ...THEME_PRESETS.appleDark,
     discEnabled: true,
     glowEnabled: false,
     outerRimEnabled: true,
@@ -168,7 +207,7 @@ const DEFAULT_PROFILE: GameProfile = {
     ownedDlcs: Array.from({ length: 11 }, (_, i) => i + 1),
     lastJob: { initialMinutes: 0, key: "", lastRoute: [] },
     hasTurnNavigation: true,
-    hasVoiceNavigation: false,
+    hasVoiceNavigation: true,
     drawTurnNavigation: false,
     fontFamily: "Jakarta",
     activeMod: "none",
@@ -192,10 +231,11 @@ const DEFAULT_SETTINGS: AppSettingsState = {
     hudBtnSize: 31,
     truckMarkerSize: 40,
     compactTripFontSize: 2,
-    activeUiComponents: ["speedLimit", "speed", "details-cards"],
+    activeUiComponents: ["speedLimit", "speed", "clocks", "details-cards"],
     locale: "es",
-    uiTheme: "pampa",
+    uiTheme: "appleDark",
     recentIPs: [],
+    voiceOutput: "device",
     routeTimeMode: "game",
     uiScale: 100,
     autoStartNav: false,
@@ -219,7 +259,7 @@ export const useSettings = () => {
 
     const applySideEffects = () => {
         const palette =
-            UI_PALETTES[settings.value.uiTheme] || UI_PALETTES.pampa;
+            UI_PALETTES[settings.value.uiTheme] || UI_PALETTES.appleDark;
         const rootStyle = document.documentElement.style;
         rootStyle.setProperty("--ui-bg", palette.bg);
         rootStyle.setProperty("--ui-primary", palette.primary);

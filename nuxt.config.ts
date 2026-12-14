@@ -30,7 +30,7 @@ export default defineNuxtConfig({
 
     app: {
         head: {
-            title: "TruckNav",
+            title: "UTN ETS GPS",
             meta: [
                 {
                     name: "viewport",

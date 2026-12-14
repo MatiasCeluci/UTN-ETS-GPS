@@ -40,7 +40,7 @@
         "stop": "Stop",
         "stopsTimeline": "Stops Timeline",
         "trip": "Trip",
-        "trucknav": "TruckNav",
+        "trucknav": "UTN ETS GPS",
         "trucknavMoto": "Your Trucking Companion"
     },
     "desktop": {
@@ -62,7 +62,7 @@
         "subtitle": "Below you'll find instructions to set up the app on your phone.",
         "telemetryRunning": "Telemetry is running.",
         "telemetryRunningSuffix": "this window to keep the GPS active.",
-        "title": "Welcome to TruckNav!",
+        "title": "Welcome to UTN ETS GPS!",
         "truckingCompanion": "Your Trucking Companion",
         "troubleshoot": "If you're using a cracked version or a repack, the plugin may show as 'Missing' even after setup"
     },
@@ -236,7 +236,9 @@
     "themes": {
         "classic": "Classic",
         "oled": "OLED Black",
-        "pampa": "Pampa Night"
+        "pampa": "Pampa Night",
+        "appleDark": "Dark map",
+        "appleLight": "Light map"
     },
     "extra": {
         "best": "Best",
@@ -254,6 +256,70 @@
         "mapsHaveUpdates": "installed maps have updates available.",
         "close": "Close",
         "update": "Update",
-        "search": "Search..."
+        "search": "Search...",
+        "appSizing": "App Sizing",
+        "route": "Route",
+        "resetDefault": "Reset to default",
+        "native": "Native",
+        "baseGameMap": "Base Game Map",
+        "euroadnet": "EuRoadNet",
+        "usFull": "Full Continental US Map",
+        "bc": "British Columbia, Canada",
+        "fictionalIsland": "Fictional Island Country",
+        "caPasses": "California Mountain Passes",
+        "basedOn": "Based on TruckNav by Rares Muntean · GPL-3.0 license"
+    },
+    "time": {
+        "game": "Game time",
+        "real": "Real time",
+        "gameShort": "game",
+        "realShort": "real",
+        "clocksTitle": "Clocks",
+        "clocksDescription": "Shows game time and real time together."
+    },
+    "voice": {
+        "arrived": "You have arrived.",
+        "exit_highway": "Take the exit.",
+        "in_500m": "In 500 meters,",
+        "in_half_mile": "In half a mile,",
+        "keep_left": "Keep left.",
+        "keep_right": "Keep right.",
+        "roundabout_exit": "At the roundabout, take the exit.",
+        "roundabout_exit_1": "At the roundabout, take the first exit.",
+        "roundabout_exit_2": "At the roundabout, take the second exit.",
+        "roundabout_exit_3": "At the roundabout, take the third exit.",
+        "roundabout_exit_4": "At the roundabout, take the fourth exit.",
+        "roundabout_exit_5": "At the roundabout, take the fifth exit.",
+        "roundabout_exit_6": "At the roundabout, take the sixth exit.",
+        "start_route": "Route calculated. Let's go.",
+        "turn_left": "Turn left.",
+        "turn_right": "Turn right.",
+        "test": "Hi, this is your GPS voice."
+    },
+    "voiceUi": {
+        "output": "Voice output",
+        "phone": "Phone",
+        "pc": "PC",
+        "test": "Test voice",
+        "testOk": "Sent",
+        "testFail": "PC not reachable",
+        "phoneHint": "The voice plays on the phone speaker or headphones.",
+        "pcHint": "The voice plays on the PC (your headset). The PC app must be open."
+    },
+    "turn": {
+        "start_route": "Head on route",
+        "arrived": "Arrived",
+        "turn_left": "Turn left",
+        "turn_right": "Turn right",
+        "exit_highway": "Take the exit",
+        "keep_left": "Keep left",
+        "keep_right": "Keep right",
+        "roundabout_exit": "Exit at the roundabout",
+        "roundabout_exit_1": "1st exit at the roundabout",
+        "roundabout_exit_2": "2nd exit at the roundabout",
+        "roundabout_exit_3": "3rd exit at the roundabout",
+        "roundabout_exit_4": "4th exit at the roundabout",
+        "roundabout_exit_5": "5th exit at the roundabout",
+        "roundabout_exit_6": "6th exit at the roundabout"
     }
 }

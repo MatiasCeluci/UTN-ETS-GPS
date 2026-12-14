@@ -40,8 +40,8 @@
         "stop": "Detener",
         "stopsTimeline": "Paradas",
         "trip": "Viaje",
-        "trucknav": "TruckNav",
-        "trucknavMoto": "Tu copiloto camionero"
+        "trucknav": "UTN ETS GPS",
+        "trucknavMoto": "Tu GPS para la ruta"
     },
     "desktop": {
         "app": "App:",
@@ -57,13 +57,13 @@
         "startMinimized": "Iniciar minimizado",
         "stepExecutable": "Si falta el plugin, tocá el ícono de la carpeta y elegí la carpeta del ejecutable del juego:",
         "stepNetwork": "Fijate que el celular esté conectado a la misma red que la PC.",
-        "stepOpenApp": "Abrí la app TruckNav o el navegador con la IP de abajo.",
+        "stepOpenApp": "Abrí la app UTN ETS GPS en el celular o el navegador con la IP de abajo.",
         "stepRunning": "Asegurate de que ETS2 / ATS esté abierto en la PC.",
         "subtitle": "Acá abajo tenés los pasos para configurar la app en tu celular.",
         "telemetryRunning": "La telemetría está funcionando.",
         "telemetryRunningSuffix": "esta ventana para que el GPS siga activo.",
-        "title": "¡Bienvenido a TruckNav!",
-        "truckingCompanion": "Tu copiloto camionero",
+        "title": "¡Bienvenido a UTN ETS GPS!",
+        "truckingCompanion": "Tu GPS para la ruta",
         "troubleshoot": "Si usás una versión crackeada o un repack, el plugin puede aparecer como 'Falta' aunque lo hayas instalado"
     },
     "documentation": {
@@ -81,7 +81,7 @@
         "recentIps": "IPs recientes",
         "findPc": "Buscar PC",
         "searching": "Buscando...",
-        "notFound": "No encontré ninguna PC. Fijate que TruckNav esté abierto en la PC y que estén en la misma red Wi‑Fi.",
+        "notFound": "No encontré ninguna PC. Fijate que UTN ETS GPS esté abierto en la PC y que estén en la misma red Wi‑Fi.",
         "forget": "Olvidar"
     },
     "map": {
@@ -130,7 +130,7 @@
         "chooseLanguage": "Elegir idioma",
         "colorsMap": "Colores y mapa",
         "compactTripSize": "Viaje compacto",
-        "description": "Preferencias de TruckNav",
+        "description": "Preferencias de UTN ETS GPS",
         "drivingInfo": "Info de manejo",
         "drivingHud": "HUD de manejo",
         "drivingHudDescription": "Mostrar u ocultar el HUD en pantalla",
@@ -185,7 +185,9 @@
     "themes": {
         "classic": "Clásico",
         "oled": "Negro OLED",
-        "pampa": "Pampa nocturna"
+        "pampa": "Pampa nocturna",
+        "appleDark": "Mapa oscuro",
+        "appleLight": "Mapa claro"
     },
     "sheetSlide": {
         "routes": "Rutas",
@@ -254,6 +256,70 @@
         "mapsHaveUpdates": "mapas instalados tienen actualizaciones.",
         "close": "Cerrar",
         "update": "Actualizar",
-        "search": "Buscar..."
+        "search": "Buscar...",
+        "appSizing": "Tamaño de la app",
+        "route": "Ruta",
+        "resetDefault": "Volver al original",
+        "native": "Nativo",
+        "baseGameMap": "Mapa del juego base",
+        "euroadnet": "EuRoadNet",
+        "usFull": "Mapa completo de EE. UU.",
+        "bc": "Columbia Británica, Canadá",
+        "fictionalIsland": "País isla ficticio",
+        "caPasses": "Pasos de montaña de California",
+        "basedOn": "Basado en TruckNav de Rares Muntean · Licencia GPL-3.0"
+    },
+    "time": {
+        "game": "Hora del juego",
+        "real": "Hora real",
+        "gameShort": "juego",
+        "realShort": "real",
+        "clocksTitle": "Relojes",
+        "clocksDescription": "Muestra la hora del juego y la hora real juntas."
+    },
+    "voice": {
+        "arrived": "Llegaste a destino.",
+        "exit_highway": "Tomá la salida.",
+        "in_500m": "En 500 metros,",
+        "in_half_mile": "En media milla,",
+        "keep_left": "Mantenete a la izquierda.",
+        "keep_right": "Mantenete a la derecha.",
+        "roundabout_exit": "En la rotonda, tomá la salida.",
+        "roundabout_exit_1": "En la rotonda, tomá la primera salida.",
+        "roundabout_exit_2": "En la rotonda, tomá la segunda salida.",
+        "roundabout_exit_3": "En la rotonda, tomá la tercera salida.",
+        "roundabout_exit_4": "En la rotonda, tomá la cuarta salida.",
+        "roundabout_exit_5": "En la rotonda, tomá la quinta salida.",
+        "roundabout_exit_6": "En la rotonda, tomá la sexta salida.",
+        "start_route": "Ruta calculada. Arrancamos.",
+        "turn_left": "Doblá a la izquierda.",
+        "turn_right": "Doblá a la derecha.",
+        "test": "Hola, soy la voz de tu GPS. Así me vas a escuchar."
+    },
+    "voiceUi": {
+        "output": "Dónde suena la voz",
+        "phone": "Celular",
+        "pc": "PC",
+        "test": "Probar voz",
+        "testOk": "Enviado",
+        "testFail": "No llega a la PC",
+        "phoneHint": "La voz sale por el parlante o los auriculares del celular.",
+        "pcHint": "La voz sale por la PC (tus auriculares). El programa de la PC tiene que estar abierto."
+    },
+    "turn": {
+        "start_route": "Seguí la ruta",
+        "arrived": "Llegaste",
+        "turn_left": "Doblá a la izquierda",
+        "turn_right": "Doblá a la derecha",
+        "exit_highway": "Tomá la salida",
+        "keep_left": "Mantenete a la izquierda",
+        "keep_right": "Mantenete a la derecha",
+        "roundabout_exit": "Salida en la rotonda",
+        "roundabout_exit_1": "1.ª salida en la rotonda",
+        "roundabout_exit_2": "2.ª salida en la rotonda",
+        "roundabout_exit_3": "3.ª salida en la rotonda",
+        "roundabout_exit_4": "4.ª salida en la rotonda",
+        "roundabout_exit_5": "5.ª salida en la rotonda",
+        "roundabout_exit_6": "6.ª salida en la rotonda"
     }
 }

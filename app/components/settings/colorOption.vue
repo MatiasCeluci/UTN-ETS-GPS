@@ -60,7 +60,7 @@ function resetColor() {
                             v-press
                             @click.prevent="resetColor"
                             class="settings-btn primary-color small-reset"
-                            title="Reset to default"
+                            :title="t('extra.resetDefault')"
                         >
                             <Icon name="lucide:refresh-ccw" size="18" />
                             <span>{{ t("common.reset") }}</span>

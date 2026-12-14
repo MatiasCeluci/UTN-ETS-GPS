@@ -14,6 +14,8 @@ const props = withDefaults(
         stopsNames: LocationData[];
         routeEtaHours: string;
         routeEtaMinutes: string;
+        routeEtaRealHours?: string;
+        routeEtaRealMinutes?: string;
         routeDistanceConverted: number;
         isNavigating: boolean;
         onStopNavigation: () => void;

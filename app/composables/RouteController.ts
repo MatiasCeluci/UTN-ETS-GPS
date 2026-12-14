@@ -1,4 +1,5 @@
 import maplibregl from "maplibre-gl";
+import { getMapPalette } from "~/assets/utils/map/mapPalette";
 import { generateDestinationIcon } from "~/assets/utils/map/markers";
 import {
     getBearing,
@@ -33,6 +34,10 @@ export interface RouteOption {
     realHours: number;
     etaHours: string;
     etaMinutes: string;
+    gameEtaHours?: string;
+    gameEtaMinutes?: string;
+    realEtaHours?: string;
+    realEtaMinutes?: string;
     payload: FinalPayload;
 }
 
@@ -64,6 +69,11 @@ export const useRouteController = (
     const routeDistance = ref<number>(0);
     const routeEtaHours = ref<string>("");
     const routeEtaMinutes = ref<string>("");
+    // Both clocks are always computed so the UI can show game and real time together.
+    const routeEtaGameHours = ref<string>("0");
+    const routeEtaGameMinutes = ref<string>("0");
+    const routeEtaRealHours = ref<string>("0");
+    const routeEtaRealMinutes = ref<string>("0");
 
     const isRouteActive = ref(false);
     const isYardStart = ref(false);
@@ -92,8 +102,14 @@ export const useRouteController = (
     let nextRequestId = 0;
     let routeId = 0;
 
-    function computeEtaParts(gameHours: number, realHours: number) {
-        const usesRealTime = settings.value.routeTimeMode === "real";
+    function computeEtaParts(
+        gameHours: number,
+        realHours: number,
+        mode: "game" | "real" = settings.value.routeTimeMode === "real"
+            ? "real"
+            : "game",
+    ) {
+        const usesRealTime = mode === "real";
         const realTimeDelay = Math.min(
             realHours * REAL_TIME_DELAY_FACTOR,
             MAX_REAL_TIME_DELAY_MINUTES / 60,
@@ -117,6 +133,12 @@ export const useRouteController = (
         const { hours, minutes } = computeEtaParts(gameHours, realHours);
         routeEtaHours.value = hours;
         routeEtaMinutes.value = minutes;
+        const game = computeEtaParts(gameHours, realHours, "game");
+        const real = computeEtaParts(gameHours, realHours, "real");
+        routeEtaGameHours.value = game.hours;
+        routeEtaGameMinutes.value = game.minutes;
+        routeEtaRealHours.value = real.hours;
+        routeEtaRealMinutes.value = real.minutes;
     }
 
     function refreshTurnArrows() {
@@ -415,7 +437,13 @@ export const useRouteController = (
                 seenKeys.add(fingerPrint);
 
                 const eta = computeEtaParts(totalGameHours, totalRealHours);
+                const gEta = computeEtaParts(totalGameHours, totalRealHours, "game");
+                const rEta = computeEtaParts(totalGameHours, totalRealHours, "real");
                 builtRouteOptions.push({
+                    gameEtaHours: gEta.hours,
+                    gameEtaMinutes: gEta.minutes,
+                    realEtaHours: rEta.hours,
+                    realEtaMinutes: rEta.minutes,
                     mode,
                     km: totalKm,
                     gameHours: totalGameHours,
@@ -939,6 +967,34 @@ export const useRouteController = (
             data: { type: "FeatureCollection", features: [] },
         });
 
+        // Apple-style route: darker outline under a bright blue line.
+        const routePal = getMapPalette(activeSettings.value);
+        map.value.addLayer(
+            {
+                id: "route-line-casing",
+                type: "line",
+                source: "route-line",
+                layout: { "line-join": "round", "line-cap": "round" },
+                paint: {
+                    "line-color": routePal.routeCasing,
+                    "line-width": [
+                        "interpolate",
+                        ["linear"],
+                        ["zoom"],
+                        6,
+                        4,
+                        10,
+                        10,
+                        11.5,
+                        14,
+                        14,
+                        24,
+                    ],
+                },
+            },
+            "all-sprites",
+        );
+
         map.value.addLayer(
             {
                 id: "route-line",
@@ -946,19 +1002,19 @@ export const useRouteController = (
                 source: "route-line",
                 layout: { "line-join": "round", "line-cap": "round" },
                 paint: {
-                    "line-color": activeSettings.value.routeColor,
+                    "line-color": routePal.route,
                     "line-width": [
                         "interpolate",
                         ["linear"],
                         ["zoom"],
+                        6,
+                        2.5,
                         10,
                         7,
-                        10.2,
-                        7,
-                        10.5,
-                        4,
                         11.5,
-                        9,
+                        10,
+                        14,
+                        18,
                     ],
                 },
             },
@@ -1402,6 +1458,10 @@ export const useRouteController = (
         routeDistance.value = 0;
         routeEtaHours.value = "0";
         routeEtaMinutes.value = "0";
+        routeEtaGameHours.value = "0";
+        routeEtaGameMinutes.value = "0";
+        routeEtaRealHours.value = "0";
+        routeEtaRealMinutes.value = "0";
 
         waypointList.value = [];
         snappedWaypointNodeIds.value = [];
@@ -1423,6 +1483,10 @@ export const useRouteController = (
         routeDistance,
         routeEtaHours,
         routeEtaMinutes,
+        routeEtaGameHours,
+        routeEtaGameMinutes,
+        routeEtaRealHours,
+        routeEtaRealMinutes,
         isCalculating,
         routeFound,
         currentRoutePath,

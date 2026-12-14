@@ -5,6 +5,8 @@ const props = withDefaults(
         distanceUnit: string;
         routeEtaMinutes: string;
         routeEtaHours: string;
+        routeEtaRealMinutes?: string;
+        routeEtaRealHours?: string;
         isRouteActive?: boolean;
         isSlideSheetOpened?: boolean;
     }>(),
@@ -62,15 +64,34 @@ const currentRouteIcon = computed(() => {
                     </div>
 
                     <span class="dot"></span>
-                    <div class="route-distance-wrapper">
-                        <span>{{ routeEtaHours }}</span>
-                        <span class="unit white">h</span>
-                    </div>
-
-                    <div class="route-distance-wrapper">
+                    <div
+                        class="route-distance-wrapper eta-pair"
+                        :title="t('time.game')"
+                    >
+                        <Icon name="lucide:gamepad-2" class="eta-icon" />
+                        <template v-if="routeEtaHours !== '0'">
+                            <span>{{ routeEtaHours }}</span>
+                            <span class="unit white">h</span>
+                        </template>
                         <span>{{ routeEtaMinutes }}</span>
                         <span class="unit white">m</span>
                     </div>
+
+                    <template v-if="routeEtaRealMinutes !== undefined">
+                        <span class="dot"></span>
+                        <div
+                            class="route-distance-wrapper eta-pair real"
+                            :title="t('time.real')"
+                        >
+                            <Icon name="lucide:clock-3" class="eta-icon" />
+                            <template v-if="routeEtaRealHours && routeEtaRealHours !== '0'">
+                                <span>{{ routeEtaRealHours }}</span>
+                                <span class="unit white">h</span>
+                            </template>
+                            <span>{{ routeEtaRealMinutes }}</span>
+                            <span class="unit white">m</span>
+                        </div>
+                    </template>
                 </div>
             </template>
 

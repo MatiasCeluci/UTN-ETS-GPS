@@ -59,7 +59,7 @@ const availableMods = computed(() => {
     const vanillaMod = {
         id: "none",
         name: `Vanilla`,
-        description: "Base Game Map",
+        description: t("extra.baseGameMap"),
         urls: getModUrls(`${selectedGame.value}.zip`),
     };
 
@@ -135,13 +135,13 @@ const availableMods = computed(() => {
             {
                 id: "coast-to-coast",
                 name: "Coast To Coast",
-                description: "Full Continental US Map",
+                description: t("extra.usFull"),
                 urls: getModUrls("coast-to-coast.zip"),
             },
             {
                 id: "promods-canada",
                 name: "ProMods Canada",
-                description: "British Columbia, Canada",
+                description: t("extra.bc"),
                 urls: getModUrls("promods-canada.zip"),
             },
             {
@@ -153,13 +153,13 @@ const availableMods = computed(() => {
             {
                 id: "reforma-esterlon",
                 name: "Reforma Esterlon",
-                description: "Fictional Island Country",
+                description: t("extra.fictionalIsland"),
                 urls: getModUrls("reforma-esterlon.zip"),
             },
             {
                 id: "reforma-sierra-nevada",
                 name: "Reforma Sierra Nevada",
-                description: "California Mountain Passes",
+                description: t("extra.caPasses"),
                 urls: getModUrls("reforma-sierra-nevada.zip"),
             },
         ],

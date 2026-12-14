@@ -190,9 +190,9 @@ async function setIdlePresence() {
     if (!rpcClient || !rpcReady) return;
 
     const presence = {
-        details: "TruckNav",
+        details: "UTN ETS GPS",
         state: "Waiting for telemetry",
-        largeImageText: "TruckNav",
+        largeImageText: "UTN ETS GPS",
         buttons: RPC_BUTTONS,
         instance: false,
     };
@@ -254,7 +254,7 @@ function buildPresence(payload: DiscordRpcPayload) {
     return {
         details,
         state,
-        largeImageText: "TruckNav",
+        largeImageText: "UTN ETS GPS",
         buttons: RPC_BUTTONS,
         startTimestamp:
             payload.connected && sessionStartedAt > 0

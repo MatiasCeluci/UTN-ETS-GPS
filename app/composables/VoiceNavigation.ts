@@ -1,5 +1,8 @@
 import type { DirectionStep } from "~/assets/utils/routing/directions";
-import { clearVoiceQueue, playVoice } from "~/assets/utils/routing/voicePlayer";
+import {
+    clearSpeechQueue as clearVoiceQueue,
+    speak,
+} from "~/assets/utils/routing/voiceSpeaker";
 
 interface TierVoice {
     tier: number;
@@ -30,6 +33,45 @@ export function useVoiceNavigation(options: {
     isActive: Ref<boolean>;
 }) {
     const { settings, activeSettings } = useSettings();
+    const { t, locale } = useTranslations();
+
+    const VOICE_LANG: Record<string, string> = {
+        es: "es-AR",
+        en: "en-US",
+        de: "de-DE",
+        fr: "fr-FR",
+        nl: "nl-NL",
+        cs: "cs-CZ",
+        sk: "sk-SK",
+        ro: "ro-RO",
+        ko: "ko-KR",
+        ru: "ru-RU",
+        zh: "zh-CN",
+    };
+
+    // Only Spanish and English phrases exist; other languages speak English.
+    const phrase = (key: string) => t(`voice.${key}`);
+
+    const lowerFirst = (str: string) =>
+        str ? str.charAt(0).toLowerCase() + str.slice(1) : str;
+
+    function say(keys: string[], volume: number) {
+        const parts = keys.map(phrase).filter(Boolean);
+        const text =
+            parts.length > 1
+                ? `${parts[0]} ${lowerFirst(parts.slice(1).join(" "))}`
+                : parts[0] ?? "";
+        const lang =
+            locale.value === "es" || locale.value === "en"
+                ? VOICE_LANG[locale.value]!
+                : "en-US";
+        speak(text, {
+            lang,
+            output: settings.value.voiceOutput ?? "device",
+            pcIp: settings.value.savedIP,
+            volume,
+        });
+    }
     const spokenTierByTurn = new Map<string, number>();
     let hasAnnouncedStart = false;
 
@@ -54,14 +96,13 @@ export function useVoiceNavigation(options: {
                 return;
 
             const volume = 1;
-            const base = "/voices/woman/en"; // settings option
 
             if (
                 !hasAnnouncedStart &&
                 options.upcomingTurns.value[0]?.voiceKey === "start_route"
             ) {
                 hasAnnouncedStart = true;
-                playVoice([`${base}/start_route.ogg`], volume);
+                say(["start_route"], volume);
             }
 
             if (!currentTurn?.voiceKey) return;
@@ -69,8 +110,6 @@ export function useVoiceNavigation(options: {
             const currentScale =
                 scale.value > 0 ? scale.value : mapScaleConfig.value.ruralScale;
             const realMeters = (distKm * 1000) / currentScale;
-
-            console.log(realMeters);
 
             if (currentTurn.type === "destination") {
                 if (realMeters > 65) return;
@@ -114,15 +153,9 @@ export function useVoiceNavigation(options: {
             }
 
             if (match.clipKey === "now") {
-                playVoice([`${base}/${currentTurn.voiceKey}.ogg`], volume);
+                say([currentTurn.voiceKey], volume);
             } else {
-                playVoice(
-                    [
-                        `${base}/${match.clipKey}.ogg`,
-                        `${base}/${currentTurn.voiceKey}.ogg`,
-                    ],
-                    volume,
-                );
+                say([match.clipKey, currentTurn.voiceKey], volume);
             }
         },
         { immediate: true },

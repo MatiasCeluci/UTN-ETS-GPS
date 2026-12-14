@@ -1,7 +1,7 @@
 <template>
     <div class="splash-screen">
         <div class="splash-content">
-            <img src="/icon-only.png" alt="TruckNav Logo" class="splash-logo" />
+            <img src="/icon-only.png" alt="UTN ETS GPS" class="splash-logo" />
             <div class="splash-loader"></div>
         </div>
     </div>

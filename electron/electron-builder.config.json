@@ -1,5 +1,7 @@
 {
-    "appId": "com.raresmuntean.trucknav",
+    "appId": "ar.utn.etsgps",
+    "productName": "UTN ETS GPS",
+    "artifactName": "UTN-ETS-GPS-Setup-${version}.${ext}",
     "directories": {
         "buildResources": "resources"
     },

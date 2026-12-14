@@ -10,7 +10,8 @@ const speedLimitConverted = computed(() => kmToUserUnits(speedLimit.value));
 const hasAnyHudEnabled = computed(() => {
     if (
         settings.value.activeUiComponents.includes("speed") ||
-        settings.value.activeUiComponents.includes("speedLimit")
+        settings.value.activeUiComponents.includes("speedLimit") ||
+        settings.value.activeUiComponents.includes("clocks")
     ) {
         return true;
     }
@@ -36,6 +37,10 @@ const hasAnyHudEnabled = computed(() => {
         >
             <div class="limit-speed">{{ speedLimitConverted }}</div>
         </div>
+
+        <DualClock
+            v-if="settings.activeUiComponents.includes('clocks')"
+        />
     </div>
 </template>
 

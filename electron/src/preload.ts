@@ -54,4 +54,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     },
 
     getDownloadedMaps: () => ipcRenderer.invoke("get-downloaded-maps"),
+
+    // Voice phrases sent from the phone to be spoken on this PC.
+    onSpeak: (
+        callback: (payload: { text: string; lang: string; volume: number }) => void,
+    ) => ipcRenderer.on("speak", (_event, payload) => callback(payload)),
 });

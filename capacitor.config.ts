@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
     appId: "com.munteanrares.ets2gps",
-    appName: "TruckNav ES",
+    appName: "UTN ETS GPS",
     webDir: ".output/public",
     server: { androidScheme: "http" },
     plugins: {

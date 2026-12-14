@@ -65,7 +65,7 @@ const toggleZoom = () => {
                 @click="emit('click:routeTo', 'extend')"
                 class="nav-btn"
             >
-                Route
+                {{ t("extra.route") }}
             </button>
 
             <template v-if="routeActive && gameConnected">

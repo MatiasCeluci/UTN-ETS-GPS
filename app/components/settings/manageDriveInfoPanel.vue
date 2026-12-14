@@ -22,6 +22,12 @@ const components = computed<Component[]>(() => [
         description: t("uiComponents.speedLimitDescription"),
         iconName: "lucide:octagon-alert",
     },
+    {
+        id: "clocks",
+        title: t("time.clocksTitle"),
+        description: t("time.clocksDescription"),
+        iconName: "lucide:clock-3",
+    },
 
     {
         id: "details-cards",

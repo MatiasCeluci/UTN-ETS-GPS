@@ -39,7 +39,7 @@ function handleBack() {
     currentView.value = "main";
 }
 
-const appVersion = ref("0.5.2");
+const appVersion = ref("1.0.0");
 
 onMounted(async () => {
     try {
@@ -236,6 +236,7 @@ onMounted(async () => {
                     <div class="footer">
                         <p>{{ t("common.trucknav") }} {{ appVersion }}</p>
                         <p>{{ t("common.trucknavMoto") }}</p>
+                        <p class="based-on">{{ t("extra.basedOn") }}</p>
                     </div>
                 </div>
 
@@ -261,3 +262,11 @@ onMounted(async () => {
     lang="scss"
     src="~/assets/scss/scoped/settings/settingsPanel.scss"
 ></style>
+
+<style lang="scss" scoped>
+.footer .based-on {
+    margin-top: 0.4rem;
+    font-size: 1.1rem;
+    opacity: 0.6;
+}
+</style>

@@ -489,6 +489,20 @@ async function startWebServer() {
         res.json({ success });
     });
 
+    // Voice guidance sent from the phone, spoken on this PC (headphones).
+    server.post("/api/voice", (req, res) => {
+        const text = String(req.body?.text ?? "").slice(0, 300);
+        const lang = String(req.body?.lang ?? "es-AR").slice(0, 12);
+        const volume = Math.min(1, Math.max(0, Number(req.body?.volume ?? 1)));
+        const win = myCapacitorApp.getMainWindow();
+        if (!text || !win || win.isDestroyed()) {
+            res.status(503).json({ ok: false });
+            return;
+        }
+        win.webContents.send("speak", { text, lang, volume });
+        res.json({ ok: true });
+    });
+
     server.post("/api/uninstall-map", async (req, res) => {
         const success = await removeMap(req.body.mapId);
         res.json({ success });
