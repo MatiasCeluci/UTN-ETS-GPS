@@ -785,7 +785,7 @@ ipcMain.handle("get-downloaded-maps", () => {
 
 // ---- App updates: download the new installer from GitHub Releases and run it ----
 const UPDATE_URL_PREFIX =
-    "https://github.com/MatiasCeluci/TruckNav-ES/releases/download/";
+    "https://github.com/MatiasCeluci/UTN-ETS-GPS/releases/download/";
 
 ipcMain.handle("install-update", async (event, url: string) => {
     try {

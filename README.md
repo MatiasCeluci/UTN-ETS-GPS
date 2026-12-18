@@ -5,7 +5,7 @@
 
 **GPS para Euro Truck Simulator 2 y American Truck Simulator en el celular o en un segundo monitor.**
 
-<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/MatiasCeluci/TruckNav-ES?label=Descargar&style=for-the-badge&color=1ec8f5" alt="Descargar"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/MatiasCeluci/UTN-ETS-GPS?label=Descargar&style=for-the-badge&color=1ec8f5" alt="Descargar"></a>
 
 <br/><br/>
 <img src="docs/pantalla-manejo.png" width="300" alt="Pantalla de manejo" />

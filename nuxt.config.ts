@@ -10,7 +10,7 @@ export default defineNuxtConfig({
     runtimeConfig: {
         public: {
             appVersion,
-            updateRepo: "MatiasCeluci/TruckNav-ES",
+            updateRepo: "MatiasCeluci/UTN-ETS-GPS",
         },
     },
     compatibilityDate: "2025-07-15",
