@@ -1,7 +1,11 @@
 import type { DirectionStep } from "~/assets/utils/routing/directions";
 import {
     clearSpeechQueue as clearVoiceQueue,
+    distanceClipKey,
+    hasNaturalClips,
+    loadNaturalVoice,
     speak,
+    speakClips,
 } from "~/assets/utils/routing/voiceSpeaker";
 
 interface TierVoice {
@@ -80,6 +84,26 @@ export function useVoiceNavigation(options: {
         return t("voice.meters").replace("{n}", `${m}`);
     }
 
+    loadNaturalVoice();
+
+    /** True when the natural (recorded) Spanish voice should be used. */
+    function useNatural(keys: string[]) {
+        return (
+            (settings.value.voiceEngine ?? "natural") === "natural" &&
+            locale.value === "es" &&
+            activeSettings.value.units !== "imperial" &&
+            hasNaturalClips(keys)
+        );
+    }
+
+    function sayClips(keys: string[], volume: number) {
+        speakClips(keys, {
+            output: settings.value.voiceOutput ?? "device",
+            pcIp: settings.value.savedIP,
+            volume,
+        });
+    }
+
     function say(keys: string[], volume: number, prefix?: string) {
         const parts = keys.map(phrase).filter(Boolean);
         if (prefix) parts.unshift(prefix);
@@ -128,7 +152,8 @@ export function useVoiceNavigation(options: {
                 options.upcomingTurns.value[0]?.voiceKey === "start_route"
             ) {
                 hasAnnouncedStart = true;
-                say(["start_route"], volume);
+                if (useNatural(["start_route"])) sayClips(["start_route"], volume);
+                else say(["start_route"], volume);
             }
 
             if (!currentTurn?.voiceKey) return;
@@ -194,6 +219,21 @@ export function useVoiceNavigation(options: {
                 if (
                     after?.voiceKey &&
                     after.type !== "destination" &&
+                    gapMeters < 200 &&
+                    useNatural([currentTurn.voiceKey, "and_then", after.voiceKey])
+                ) {
+                    sayClips(
+                        [currentTurn.voiceKey, "and_then", after.voiceKey],
+                        volume,
+                    );
+                } else if (
+                    !(after?.voiceKey && after.type !== "destination" && gapMeters < 200) &&
+                    useNatural([currentTurn.voiceKey])
+                ) {
+                    sayClips([currentTurn.voiceKey], volume);
+                } else if (
+                    after?.voiceKey &&
+                    after.type !== "destination" &&
                     gapMeters < 200
                 ) {
                     const first = phrase(currentTurn.voiceKey).replace(/[.]$/, "");
@@ -202,6 +242,13 @@ export function useVoiceNavigation(options: {
                 } else {
                     say([currentTurn.voiceKey], volume);
                 }
+            } else if (
+                useNatural([distanceClipKey(realMeters), currentTurn.voiceKey])
+            ) {
+                sayClips(
+                    [distanceClipKey(realMeters), currentTurn.voiceKey],
+                    volume,
+                );
             } else {
                 const dist = spokenDistance(realMeters);
                 say(

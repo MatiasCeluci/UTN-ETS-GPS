@@ -3,6 +3,7 @@ import type { Ref } from "vue";
 import { Padding, type Map } from "maplibre-gl";
 
 export const useMapCamera = (map: Ref<Map | null>) => {
+    const { settings } = useSettings();
     const isCameraLocked = ref(false);
     const isNavigating = ref(false);
 
@@ -524,7 +525,7 @@ export const useMapCamera = (map: Ref<Map | null>) => {
         flyCameraTo({
             center: coords,
             bearing: heading,
-            zoom: 11.4,
+            zoom: settings.value.navZoom ?? 11.4,
             pitch: 58,
             padding: getPadding(),
         });

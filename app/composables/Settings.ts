@@ -209,6 +209,9 @@ export interface AppSettingsState {
     recentIPs: string[];
     voiceOutput: "device" | "pc";
     hudStyle: "tracksim" | "classic";
+    navZoom: number;
+    gearOffset: number;
+    voiceEngine: "natural" | "system";
     routeTimeMode: RouteTimeMode;
     uiScale: number;
     mapElFontScale: number;
@@ -257,6 +260,9 @@ const DEFAULT_SETTINGS: AppSettingsState = {
     recentIPs: [],
     voiceOutput: "device",
     hudStyle: "tracksim",
+    navZoom: 11.4,
+    gearOffset: -2,
+    voiceEngine: "natural",
     routeTimeMode: "game",
     uiScale: 100,
     autoStartNav: false,

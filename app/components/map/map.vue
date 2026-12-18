@@ -73,6 +73,8 @@ const {
     scale,
     averageSpeed,
     destinationCompany,
+    isPickup,
+    trailerCoords,
     fuel,
     fuelCapacity,
     restStopMinutes,
@@ -116,7 +118,6 @@ const {
     focusTruckInitial,
     easeToPoint,
     restoreCameraMode,
-    setAutoZoomTarget,
 } = useMapCamera(map);
 
 const {
@@ -151,7 +152,7 @@ const {
 provide("previewLocation", handleSearchItemClick);
 
 // Settings Controller
-const { activeSettings, settings } = useSettings();
+const { activeSettings, settings, updateGlobal } = useSettings();
 const { t } = useTranslations();
 
 let routeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -216,7 +217,11 @@ const currentJobTarget = computed(() => {
     }
 
     if (!destinationCity.value || !destinationCompany.value) return null;
-    return `${destinationCity.value}|${destinationCompany.value}`;
+    // Pickup and delivery are different targets (route switches when you hitch).
+    const leg = isPickup.value
+        ? `pick@${trailerCoords.value ? trailerCoords.value.map((n) => n.toFixed(3)).join(",") : "co"}`
+        : "drop";
+    return `${leg}|${destinationCity.value}|${destinationCompany.value}`;
 });
 
 watch([currentJobTarget, isMapReady], async ([jobTarget, isReady]) => {
@@ -577,6 +582,8 @@ onMounted(async () => {
             map.value.on("load", handleMapLoad);
         }
 
+        map.value.on("zoomend", rememberNavZoom);
+
         map.value.on("click", async (e) => {
             const features = map.value!.queryRenderedFeatures(e.point, {
                 layers: [
@@ -717,23 +724,11 @@ function toggleEnableClicking() {
     notificationPing.value++;
 }
 
-// Auto zoom while navigating (zoom out on the highway, zoom in before a turn).
-watch(
-    [truckSpeed, nextTurnDistance, isNavigating, scale],
-    () => {
-        if (!isNavigating.value) {
-            setAutoZoomTarget(null);
-            return;
-        }
-        const kmh = Math.abs(truckSpeed.value ?? 0);
-        const t = Math.min(1, Math.max(0, (kmh - 20) / 100));
-        let zoom = 12.3 - t * 1.7;
-        const sc = scale.value > 0 ? scale.value : 19;
-        const turnMeters = ((nextTurnDistance.value ?? 0) * 1000) / sc;
-        if (turnMeters > 0 && turnMeters < 350) zoom = Math.max(zoom, 12.1);
-        setAutoZoomTarget(zoom);
-    },
-);
+// Keep the zoom the user sets while navigating (no automatic zoom by speed).
+function rememberNavZoom(e: any) {
+    if (!e?.originalEvent || !isNavigating.value || !map.value) return;
+    updateGlobal("navZoom", Math.round(map.value.getZoom() * 100) / 100);
+}
 
 const isTrackSimHud = computed(
     () => (settings.value.hudStyle ?? "tracksim") === "tracksim",

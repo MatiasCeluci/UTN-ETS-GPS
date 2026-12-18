@@ -210,7 +210,7 @@ onMounted(async () => {
 
                         <div class="category-wrapper">
                             <p class="category-title small">
-                                {{ t("session") }}
+                                {{ t("common.session") }}
                             </p>
 
                             <div class="items-wrapper">

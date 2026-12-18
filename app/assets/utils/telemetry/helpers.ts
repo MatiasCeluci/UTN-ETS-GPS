@@ -3,6 +3,11 @@ import { getBearing } from "../map/maths";
 import type { GameType, TelemetryPacket } from "~/types";
 import anyAscii from "any-ascii";
 
+let currentGame: GameType = "ets2";
+function convertTrailerToGeo(x: number, z: number): [number, number] {
+    return currentGame === "ets2" ? convertEts2ToGeo(x, z) : convertAtsToGeo(x, z);
+}
+
 export function getTruckState(
     data: TelemetryPacket,
     lastPosition: [number, number] | null,
@@ -11,6 +16,7 @@ export function getTruckState(
     speedSamples: number[],
     maxSamples: number,
 ) {
+    currentGame = selectedGame;
     const { x, z, y } = data.truck.current.position;
     let truckCoords: [number, number] | null;
 
@@ -142,26 +148,28 @@ export function getJobState(data: TelemetryPacket) {
     const sourceCompany = data.job.companySourceId;
     const sourceCompanyName = cleanText(data.job.companySource);
 
-    if (data.trailers[0]) {
-        const isTrailerAvailable =
-            data.trailers[0].position.y !== 0 &&
-            data.trailers[0].position.x !== 0;
+    // Pickup first: until the cargo is loaded the target is the trailer /
+    // source company; after that, the delivery company.
+    const trailer = data.trailers?.[0];
+    const isTrailerAvailable =
+        !!trailer && trailer.position.y !== 0 && trailer.position.x !== 0;
+    const isTrailerAttached = !!trailer?.attached;
+    const isExternal =
+        jobType === "external_contracts" || jobType === "external_market";
 
-        const isTrailerAttached = data.trailers[0]?.attached;
+    const isPickup =
+        hasActiveJob &&
+        ((data.job.cargoLoaded === false && !isTrailerAttached) ||
+            (isExternal && isTrailerAvailable && !isTrailerAttached));
 
-        if (jobType === "external_contracts" || jobType === "external_market") {
-            companyTarget =
-                isTrailerAvailable && !isTrailerAttached
-                    ? sourceCompany
-                    : destinationCompany;
-
-            cityTarget =
-                isTrailerAvailable && !isTrailerAttached
-                    ? sourceCity
-                    : destinationCity;
-        } else {
-            companyTarget = destinationCompany;
-            cityTarget = destinationCity;
+    if (isPickup) {
+        companyTarget = sourceCompany;
+        cityTarget = sourceCity;
+        if (isTrailerAvailable && !isTrailerAttached) {
+            trailerCoords = convertTrailerToGeo(
+                trailer!.position.x,
+                trailer!.position.z,
+            );
         }
     } else {
         companyTarget = destinationCompany;
@@ -199,6 +207,7 @@ export function getJobState(data: TelemetryPacket) {
         cityTarget,
         companyTarget,
         trailerCoords,
+        isPickup,
         income,
         remainingTime,
         initialDeliveryMinutes,

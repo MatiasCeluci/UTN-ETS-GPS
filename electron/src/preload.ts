@@ -62,6 +62,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     // Voice phrases sent from the phone to be spoken on this PC.
     onSpeak: (
-        callback: (payload: { text: string; lang: string; volume: number }) => void,
+        callback: (payload: {
+            text: string;
+            lang: string;
+            volume: number;
+            clips?: string[];
+        }) => void,
     ) => ipcRenderer.on("speak", (_event, payload) => callback(payload)),
 });

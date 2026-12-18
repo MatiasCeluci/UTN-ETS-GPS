@@ -15,7 +15,7 @@ const props = defineProps<{
     distanceToNextTurnKm: number;
     isNavigating: boolean;
     showTurnPanel: boolean;
-    destinationName: string;
+    destinationName: any;
     routeDistanceConverted: number | string;
     distanceUnit: string;
     routeEtaGameHours: string;
@@ -48,7 +48,16 @@ const {
     remainingTime,
     destinationCityName,
     destinationCompanyName,
+    sourceCityName,
+    sourceCompanyName,
+    isPickup,
+    jobIncome,
+    jobType,
+    restStopMinutes,
+    fuelRange,
+    truckModel,
 } = useEtsTelemetry();
+const { settings } = useSettings();
 
 const isImperial = computed(() => activeSettings.value.units === "imperial");
 
@@ -154,11 +163,16 @@ const gameClock = computed(() => {
 });
 
 // ---- gauges ----
+// The game reports the raw gear, which on crawler gearboxes (e.g. 12+2)
+// includes the crawler gears. gearOffset corrects it (default -2).
 const gearLabel = computed(() => {
     const g = gear.value ?? 0;
     if (g === 0) return "N";
     if (g < 0) return `R${Math.abs(g)}`;
-    return `${g}`;
+    const offset = settings.value.gearOffset ?? -2;
+    const shown = g + offset;
+    if (shown <= 0) return `C${g}`;
+    return `${shown}`;
 });
 
 const speedValue = computed(() => {
@@ -189,13 +203,134 @@ const fuelRatio = computed(() =>
 
 // ---- bottom bar ----
 const destinationLabel = computed(() => {
-    if (props.destinationName) return props.destinationName;
-    if (hasActiveJob.value && destinationCityName.value) {
-        return destinationCompanyName.value
-            ? `${destinationCompanyName.value} (${destinationCityName.value})`
-            : destinationCityName.value;
+    if (hasActiveJob.value) {
+        if (isPickup.value) {
+            const where = sourceCityName.value
+                ? ` (${sourceCompanyName.value ? sourceCompanyName.value + ", " : ""}${sourceCityName.value})`
+                : "";
+            return `${t("nav.trailer")}${where}`;
+        }
+        if (destinationCityName.value) {
+            return destinationCompanyName.value
+                ? `${destinationCompanyName.value} (${destinationCityName.value})`
+                : destinationCityName.value;
+        }
     }
+    const d = props.destinationName;
+    if (d && typeof d === "object" && d.city) {
+        return d.country ? `${d.city}, ${d.country}` : d.city;
+    }
+    if (typeof d === "string" && d) return d;
     return t("nav.noDestination");
+});
+
+// ---------- expandable trip panel ----------
+const isExpanded = ref(false);
+const timeMode = ref<"sim" | "real">("sim");
+
+const DAY_KEYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** Minutes since start of week from the game clock string ("Thu 04:02"). */
+const gameWeekMinutes = computed(() => {
+    const raw = gameTime.value || "";
+    const [day, time] = raw.split(" ");
+    const [h, m] = (time ?? "").split(":").map(Number);
+    const di = DAY_KEYS.indexOf(day ?? "");
+    if (di < 0 || isNaN(h!) || isNaN(m!)) return null;
+    return di * 1440 + h! * 60 + m!;
+});
+
+function formatWeekMinutes(total: number) {
+    const t2 = ((Math.round(total) % 10080) + 10080) % 10080;
+    const di = Math.floor(t2 / 1440);
+    const h = Math.floor((t2 % 1440) / 60);
+    const m = t2 % 60;
+    const dk = DAY_KEYS[di]!;
+    const dayLabel = locale.value === "es" ? DAYS_ES[dk] : dk;
+    return `${dayLabel} ${to12h(h, m)}`;
+}
+
+function fmtDuration(mins: number) {
+    const v = Math.max(0, Math.round(mins));
+    const h = Math.floor(v / 60);
+    const m = v % 60;
+    return h > 0 ? `${h} h ${m.toString().padStart(2, "0")} min` : `${m} min`;
+}
+
+const etaGameMinutes = computed(
+    () =>
+        (Number(props.routeEtaGameHours) || 0) * 60 +
+        (Number(props.routeEtaGameMinutes) || 0),
+);
+const etaRealMinutes = computed(
+    () =>
+        (Number(props.routeEtaRealHours) || 0) * 60 +
+        (Number(props.routeEtaRealMinutes) || 0),
+);
+
+const needsRestBeforeArrival = computed(
+    () =>
+        (restStopMinutes.value ?? 0) > 0 &&
+        etaGameMinutes.value > (restStopMinutes.value ?? 0),
+);
+
+const arrivalLine = computed(() => {
+    if (timeMode.value === "sim") {
+        const start = gameWeekMinutes.value;
+        if (start === null) return null;
+        return {
+            from: formatWeekMinutes(start),
+            to: formatWeekMinutes(start + etaGameMinutes.value),
+            dur: fmtDuration(etaGameMinutes.value),
+        };
+    }
+    const n = now.value;
+    const arr = new Date(n.getTime() + etaRealMinutes.value * 60000);
+    return {
+        from: to12h(n.getHours(), n.getMinutes()),
+        to: to12h(arr.getHours(), arr.getMinutes()),
+        dur: fmtDuration(etaRealMinutes.value),
+    };
+});
+
+const deadline = computed(() => {
+    if (!hasActiveJob.value || !(remainingTime.value > 0)) return null;
+    const start = gameWeekMinutes.value;
+    if (start === null) return null;
+    const margin = remainingTime.value - etaGameMinutes.value;
+    return {
+        at: formatWeekMinutes(start + remainingTime.value),
+        left: fmtDuration(remainingTime.value),
+        margin,
+        marginText: fmtDuration(Math.abs(margin)),
+    };
+});
+
+const marketLabel = computed(() => {
+    const map: Record<string, string> = {
+        freight_market: t("nav.marketFreight"),
+        cargo_market: t("nav.marketCargo"),
+        external_contracts: t("nav.marketExternal"),
+        external_market: t("nav.marketExternal"),
+        quick_job: t("nav.marketQuick"),
+    };
+    return map[jobType.value] ?? t("nav.job");
+});
+
+const incomeText = computed(() => {
+    const cur = settings.value.selectedGame === "ats" ? "$" : "€";
+    const v = Math.round(jobIncome.value ?? 0);
+    return v > 0 ? `${cur}${v.toLocaleString("es-AR")}` : "";
+});
+
+const REST_CYCLE_MIN = 11 * 60;
+const restRatio = computed(() =>
+    Math.min(1, Math.max(0, (restStopMinutes.value ?? 0) / REST_CYCLE_MIN)),
+);
+const fuelRangeText = computed(() => {
+    const km = Math.round(fuelRange.value ?? 0);
+    if (isImperial.value) return `~${Math.round(km * 0.621371).toLocaleString("es-AR")} mi`;
+    return `~${km.toLocaleString("es-AR")} km`;
 });
 
 function fmtHm(h: string, m: string) {
@@ -275,7 +410,7 @@ const cargoLine = computed(() => {
         </div>
 
         <!-- Gear + speed (bottom-left) -->
-        <div class="gauges-left safe-side-left">
+        <div v-show="!isExpanded" class="gauges-left safe-side-left">
             <div class="gear-circle">
                 <span class="gear-label">{{ t("nav.gear") }}</span>
                 <span class="gear-value">{{ gearLabel }}</span>
@@ -303,7 +438,7 @@ const cargoLine = computed(() => {
         </div>
 
         <!-- Fuel (bottom-right) -->
-        <div class="fuel-circle safe-side-right">
+        <div v-show="!isExpanded" class="fuel-circle safe-side-right">
             <svg viewBox="0 0 100 100" class="fuel-ring">
                 <circle cx="50" cy="50" r="44" class="ring-bg" />
                 <circle
@@ -323,7 +458,15 @@ const cargoLine = computed(() => {
         </div>
 
         <!-- Bottom bar -->
-        <div class="bottom-bar">
+        <div class="bottom-bar" :class="{ expanded: isExpanded }">
+            <button
+                type="button"
+                class="bar-handle"
+                :aria-label="t('nav.moreInfo')"
+                @click="isExpanded = !isExpanded"
+            ></button>
+
+            <div class="bar-row">
             <button
                 type="button"
                 class="round-btn"
@@ -333,7 +476,7 @@ const cargoLine = computed(() => {
                 <Icon name="lucide:search" />
             </button>
 
-            <div class="bar-center" @click="emit('toggle-sheet')">
+            <div class="bar-center" @click="isExpanded = !isExpanded">
                 <p class="bar-destination">
                     <span class="to">A:</span> {{ destinationLabel }}
                 </p>
@@ -370,6 +513,99 @@ const cargoLine = computed(() => {
             >
                 <Icon name="lucide:settings" />
             </button>
+            </div>
+
+            <!-- Trip details (opens when you tap the bar) -->
+            <div v-if="isExpanded" class="trip-panel">
+                <section v-if="isRouteActive && arrivalLine">
+                    <header>
+                        <span>{{ t("nav.arrival") }}</span>
+                        <span class="mode-switch">
+                            {{ t("nav.clock") }}:
+                            <button
+                                type="button"
+                                :class="{ on: timeMode === 'sim' }"
+                                @click="timeMode = 'sim'"
+                            >SIM</button>
+                            <button
+                                type="button"
+                                :class="{ on: timeMode === 'real' }"
+                                @click="timeMode = 'real'"
+                            >REAL</button>
+                        </span>
+                    </header>
+                    <p class="row">
+                        <span class="tag" :class="timeMode">{{
+                            timeMode === "sim" ? "SIM" : "REAL"
+                        }}</span>
+                        <span>{{ arrivalLine.from }} → <strong>{{ arrivalLine.to }}</strong></span>
+                        <span class="muted">
+                            {{ arrivalLine.dur
+                            }}<template v-if="timeMode === 'sim' && needsRestBeforeArrival">
+                                + {{ t("nav.restWord") }}</template>
+                        </span>
+                    </p>
+                    <p v-if="deadline" class="row">
+                        <span>{{ t("nav.deadline") }} {{ deadline.at }}</span>
+                        <span class="muted">({{ t("nav.left") }} {{ deadline.left }})</span>
+                        <span
+                            v-if="isRouteActive"
+                            class="badge"
+                            :class="deadline.margin >= 0 ? 'ok' : 'late'"
+                        >
+                            {{
+                                deadline.margin >= 0
+                                    ? t("nav.early").replace("{t}", deadline.marginText)
+                                    : t("nav.late").replace("{t}", deadline.marginText)
+                            }}
+                        </span>
+                    </p>
+                </section>
+
+                <section v-if="hasActiveJob">
+                    <header>
+                        <span>{{ marketLabel }}<template v-if="incomeText"> · {{ incomeText }}</template></span>
+                    </header>
+                    <p class="row">
+                        <span>
+                            {{ sourceCompanyName }} ({{ sourceCityName }}) →
+                            {{ destinationCompanyName }} ({{ destinationCityName }})
+                        </span>
+                    </p>
+                    <p v-if="isPickup" class="row hint">
+                        <Icon name="lucide:flag" class="hint-icon" />
+                        {{ t("nav.pickupHint") }}
+                    </p>
+                </section>
+
+                <section>
+                    <header>
+                        <span>{{ t("nav.restFuel") }}<template v-if="truckModel"> · {{ truckModel }}</template></span>
+                    </header>
+                    <div class="meter-row">
+                        <Icon name="lucide:bed" class="meter-icon" />
+                        <span class="meter-label">{{ t("nav.restIn") }}</span>
+                        <span class="meter"><span class="fill rest" :style="{ width: `${restRatio * 100}%` }"></span></span>
+                        <span class="meter-value">{{ fmtDuration(restStopMinutes ?? 0) }}</span>
+                    </div>
+                    <div class="meter-row">
+                        <Icon name="lucide:fuel" class="meter-icon" />
+                        <span class="meter-label">{{ t("nav.fuel") }}</span>
+                        <span class="meter"><span class="fill fuel" :style="{ width: `${fuelRatio * 100}%` }"></span></span>
+                        <span class="meter-value">{{ fuelRangeText }}</span>
+                    </div>
+                </section>
+
+                <button
+                    v-if="isRouteActive"
+                    type="button"
+                    class="routes-btn"
+                    @click="emit('toggle-sheet')"
+                >
+                    <Icon name="lucide:route" />
+                    {{ t("nav.routeOptions") }}
+                </button>
+            </div>
         </div>
     </div>
 </template>
@@ -674,7 +910,6 @@ $amber: #f5b301;
     right: 0.8rem;
     bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
     min-height: 8rem;
-    max-height: var(--tracksim-bar-height, 11.6rem);
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -684,6 +919,192 @@ $amber: #f5b301;
     box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
+}
+
+.bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 1.4rem;
+
+    &.expanded {
+        max-height: 75vh;
+        overflow-y: auto;
+    }
+}
+
+.bar-handle {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4rem;
+    height: 0.5rem;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.trip-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 1.3rem;
+
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        line-height: 1.35;
+    }
+
+    .muted {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 1.15rem;
+    }
+
+    .hint {
+        color: $amber;
+        font-size: 1.2rem;
+
+        .hint-icon {
+            width: 1.3rem;
+            height: 1.3rem;
+        }
+    }
+}
+
+.mode-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    button {
+        padding: 0.1rem 0.5rem;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: transparent;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+
+        &.on {
+            background: $amber;
+            border-color: $amber;
+            color: #111111;
+        }
+    }
+}
+
+.badge {
+    margin-left: auto;
+    padding: 0.1rem 0.6rem;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+
+    &.ok {
+        color: #4ade80;
+        border: 1px solid #22c55e;
+        background: rgba(34, 197, 94, 0.12);
+    }
+
+    &.late {
+        color: #f87171;
+        border: 1px solid #ef4444;
+        background: rgba(239, 68, 68, 0.12);
+    }
+}
+
+.meter-row {
+    display: grid;
+    grid-template-columns: 1.6rem 9rem 1fr auto;
+    align-items: center;
+    gap: 0.8rem;
+
+    .meter-icon {
+        width: 1.4rem;
+        height: 1.4rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .meter-label {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .meter {
+        height: 0.5rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+
+        .fill {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+
+            &.rest {
+                background: #60a5fa;
+            }
+
+            &.fuel {
+                background: #34d399;
+            }
+        }
+    }
+
+    .meter-value {
+        font-weight: 800;
+        text-align: right;
+        min-width: 7rem;
+    }
+}
+
+.routes-btn {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: transparent;
+    color: $cyan;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .round-btn {

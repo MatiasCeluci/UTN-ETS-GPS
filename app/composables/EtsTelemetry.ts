@@ -32,6 +32,7 @@ const truckState = reactive<TruckState>({
     fuelCapacity: 0,
     gear: 0,
     cruiseControlActive: false,
+    truckModel: "",
     fuelRange: 0,
     avgConsumption: 0,
 });
@@ -74,6 +75,11 @@ const jobState = reactive<JobState>({
     sourceCityName: "",
     sourceCompanyName: "",
     specialJob: false,
+    isPickup: false,
+    trailerCoords: null as [number, number] | null,
+    jobIncome: 0,
+    jobType: "",
+    navDistance: 0,
 
     cargo: { mass: 0, name: "", cargoDamage: 0 },
 });
@@ -235,6 +241,9 @@ export function useEtsTelemetry() {
             fuelRange: fuelRange,
             avgConsumption: avgConsumption,
             gear: Number(data?.truck?.current?.dashboard?.currentGear ?? 0),
+            truckModel: [data?.truck?.constants?.brand, data?.truck?.constants?.name]
+                .filter(Boolean)
+                .join(" "),
             cruiseControlActive: !!data?.truck?.current?.dashboard
                 ?.cruiseControlActive,
         });
@@ -276,6 +285,8 @@ export function useEtsTelemetry() {
             sourceCompanyName,
             initialDeliveryMinutes,
             specialJob,
+            isPickup,
+            trailerCoords,
         } = getJobState(data);
 
         Object.assign(jobState, {
@@ -293,6 +304,14 @@ export function useEtsTelemetry() {
             sourceCityName: sourceCityName,
             sourceCompanyName: sourceCompanyName,
             specialJob: specialJob,
+            isPickup: isPickup,
+            trailerCoords:
+                trailerCoords[0] !== 0 || trailerCoords[1] !== 0
+                    ? trailerCoords
+                    : null,
+            jobIncome: income,
+            jobType: data.job.jobType,
+            navDistance: data.navigation?.distance ?? 0,
         });
 
         const { stages, avgSatisfaction, stagesCount, currentStage } =

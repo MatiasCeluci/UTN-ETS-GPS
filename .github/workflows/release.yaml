@@ -19,8 +19,33 @@ jobs:
             - id: v
               run: echo "version=$(node -p "require('./electron/package.json').version")" >> "$GITHUB_OUTPUT"
 
+    # Natural Spanish (Spain) voice clips, generated with Piper (MIT, offline TTS).
+    voices:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - name: Install Piper and ffmpeg
+              run: |
+                  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+                  pip install -q piper-tts
+            - name: Download Spanish voice model
+              run: |
+                  mkdir -p model
+                  base=https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium
+                  curl -sSfL -o model/es_ES-sharvard-medium.onnx "$base/es_ES-sharvard-medium.onnx"
+                  curl -sSfL -o model/es_ES-sharvard-medium.onnx.json "$base/es_ES-sharvard-medium.onnx.json"
+            - name: Generate clips
+              run: python tools/make_voices.py model/es_ES-sharvard-medium.onnx public/voices/es-nat
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: voices
+                  path: public/voices/es-nat
+
     build-windows:
-        needs: version
+        needs: [version, voices]
         runs-on: windows-latest
         steps:
             - uses: actions/checkout@v4
@@ -29,6 +54,10 @@ jobs:
                   node-version: "22"
                   cache: "npm"
             - run: npm install
+            - uses: actions/download-artifact@v4
+              with:
+                  name: voices
+                  path: public/voices/es-nat
             - name: Build Nuxt
               run: |
                   npx nuxi build
@@ -50,7 +79,7 @@ jobs:
                   path: out/*.exe
 
     build-android:
-        needs: version
+        needs: [version, voices]
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -63,6 +92,10 @@ jobs:
                   distribution: "zulu"
                   java-version: "21"
             - run: npm install
+            - uses: actions/download-artifact@v4
+              with:
+                  name: voices
+                  path: public/voices/es-nat
             - name: Build Nuxt
               run: |
                   npx nuxi build

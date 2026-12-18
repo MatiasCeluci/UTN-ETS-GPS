@@ -1,6 +1,8 @@
 import {
     convertAtsToGeo,
     convertEts2ToGeo,
+    convertGeoToAts,
+    convertGeoToEts2,
 } from "~/assets/utils/map/converters";
 import { getActiveMapFolder } from "~/assets/utils/map/helpers";
 import type { WorkerCityArea } from "~/assets/utils/routing/routeStats";
@@ -109,8 +111,16 @@ const isLoaded = ref(false);
 
 export function useCityData() {
     const { settings } = useSettings();
-    const { activeJobType, destinationCity, destinationCompany, busStages } =
-        useEtsTelemetry();
+    const {
+        activeJobType,
+        destinationCity,
+        destinationCompany,
+        busStages,
+        isPickup,
+        trailerCoords,
+        truckCoords,
+        navDistance,
+    } = useEtsTelemetry();
 
     async function fetchSafe<T>(url: string): Promise<T | null> {
         try {
@@ -267,6 +277,11 @@ export function useCityData() {
     function findJobWaypoints(): [number, number][] {
         if (!isLoaded.value) return [];
 
+        // Going to pick up the trailer: route to its exact position.
+        if (isPickup.value && trailerCoords.value) {
+            return [[trailerCoords.value[0], trailerCoords.value[1]]];
+        }
+
         let cityCoords = getCityGeoCoordinates(destinationCity.value);
         if (!cityCoords) {
             console.warn(
@@ -316,7 +331,29 @@ export function useCityData() {
 
         const [cityLng, cityLat] = cityCoords;
 
-        for (const candidate of companyCandidates) {
+        // Same company can have several depots in a city. The game's own GPS
+        // distance tells which ones are possible: a depot farther in a
+        // straight line than the road distance can't be the target.
+        let candidates = companyCandidates;
+        const nav = navDistance.value ?? 0;
+        const truck = truckCoords.value;
+        if (candidates.length > 1 && nav > 50 && truck) {
+            const toWorld = (lng: number, lat: number) =>
+                settings.value.selectedGame === "ets2"
+                    ? convertGeoToEts2(lng, lat)
+                    : convertGeoToAts(lng, lat);
+            const [tx, tz] = toWorld(truck[0], truck[1]);
+            const possible = candidates.filter((c) => {
+                const [cx, cz] = toWorld(
+                    c.geometry.coordinates[0],
+                    c.geometry.coordinates[1],
+                );
+                return Math.hypot(cx - tx, cz - tz) <= nav * 1.15;
+            });
+            if (possible.length > 0) candidates = possible;
+        }
+
+        for (const candidate of candidates) {
             const [companyLng, companyLat] = candidate.geometry.coordinates;
 
             const differenceX = companyLng - cityLng;

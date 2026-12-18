@@ -28,6 +28,18 @@ const voiceOutputOptions = computed(() => [
     { label: t("voiceUi.pc"), value: "pc" },
 ]);
 
+const gearOffsetOptions = [
+    { label: "0", value: 0 },
+    { label: "−1", value: -1 },
+    { label: "−2", value: -2 },
+    { label: "−3", value: -3 },
+];
+
+const voiceEngineOptions = computed(() => [
+    { label: t("voiceUi.natural"), value: "natural" },
+    { label: t("voiceUi.system"), value: "system" },
+]);
+
 const hudStyleOptions = computed(() => [
     { label: t("nav.hudTrackSim"), value: "tracksim" },
     { label: t("nav.hudClassic"), value: "classic" },
@@ -37,12 +49,29 @@ const voiceTestState = ref<"" | "ok" | "fail">("");
 
 async function testVoice() {
     voiceTestState.value = "";
-    const { speak, speakOnPc } = await import(
-        "~/assets/utils/routing/voiceSpeaker"
-    );
-    const lang = settings.value.locale === "en" ? "en-US" : "es-AR";
+    const { speak, speakOnPc, loadNaturalVoice, hasNaturalClips, speakClips } =
+        await import("~/assets/utils/routing/voiceSpeaker");
+    const lang = settings.value.locale === "en" ? "en-US" : "es-ES";
     const text = t("voice.test");
     const isElectron = !!(window as any).electronAPI;
+
+    await loadNaturalVoice();
+    if (
+        (settings.value.voiceEngine ?? "natural") === "natural" &&
+        settings.value.locale === "es" &&
+        hasNaturalClips(["test"])
+    ) {
+        if (settings.value.voiceOutput === "pc" && !isElectron && !settings.value.savedIP) {
+            voiceTestState.value = "fail";
+            return;
+        }
+        speakClips(["test"], {
+            output: settings.value.voiceOutput ?? "device",
+            pcIp: settings.value.savedIP,
+        });
+        voiceTestState.value = "ok";
+        return;
+    }
 
     if (settings.value.voiceOutput === "pc" && !isElectron) {
         if (!settings.value.savedIP) {
@@ -204,6 +233,26 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                     <div class="small-separator"></div>
 
                     <div class="option setting stacked">
+                        <div class="option-title">
+                            <div class="icon-wrapper">
+                                <Icon name="lucide:cog" class="icon" />
+                            </div>
+
+                            <p>{{ t("nav.gearOffset") }}</p>
+                        </div>
+
+                        <SegmentedControl
+                            size="normal"
+                            :options="gearOffsetOptions"
+                            :model-value="settings.gearOffset ?? -2"
+                            @update:model-value="updateGlobal('gearOffset', $event)"
+                        />
+                    </div>
+                    <p class="voice-hint">{{ t("nav.gearOffsetHint") }}</p>
+
+                    <div class="small-separator"></div>
+
+                    <div class="option setting stacked">
                             <div class="option-title">
                                 <div class="icon-wrapper">
                                     <Icon name="lucide:headphones" class="icon" />
@@ -219,6 +268,23 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                                 @update:model-value="
                                     updateGlobal('voiceOutput', $event)
                                 "
+                            />
+                        </div>
+
+                        <div class="option setting stacked">
+                            <div class="option-title">
+                                <div class="icon-wrapper">
+                                    <Icon name="lucide:audio-lines" class="icon" />
+                                </div>
+
+                                <p>{{ t("voiceUi.engine") }}</p>
+                            </div>
+
+                            <SegmentedControl
+                                size="normal"
+                                :options="voiceEngineOptions"
+                                :model-value="settings.voiceEngine ?? 'natural'"
+                                @update:model-value="updateGlobal('voiceEngine', $event)"
                             />
                         </div>
 

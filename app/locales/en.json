@@ -312,7 +312,10 @@
         "testOk": "Sent",
         "testFail": "PC not reachable",
         "phoneHint": "The voice plays on the phone speaker or headphones.",
-        "pcHint": "The voice plays on the PC (your headset). The PC app must be open."
+        "pcHint": "The voice plays on the PC (your headset). The PC app must be open.",
+        "engine": "Voice type",
+        "natural": "Natural",
+        "system": "System"
     },
     "turn": {
         "start_route": "Head on route",
@@ -339,7 +342,28 @@
         "timeLeft": "Time left",
         "hudStyle": "Driving screen",
         "hudTrackSim": "Truck GPS",
-        "hudClassic": "Classic"
+        "hudClassic": "Classic",
+        "trailer": "Trailer",
+        "moreInfo": "More trip info",
+        "arrival": "Arrival",
+        "clock": "Time",
+        "restWord": "rest",
+        "deadline": "Deadline",
+        "left": "left",
+        "early": "{t} early",
+        "late": "{t} late",
+        "marketFreight": "Freight market",
+        "marketCargo": "Cargo market",
+        "marketExternal": "External contracts",
+        "marketQuick": "Quick job",
+        "job": "Job",
+        "pickupHint": "Pick up the trailer first: the route leads to the flag.",
+        "restFuel": "Rest and fuel",
+        "restIn": "Rest in",
+        "fuel": "Fuel",
+        "routeOptions": "Route options",
+        "gearOffset": "Gear correction",
+        "gearOffsetHint": "Gearboxes with crawler gears (e.g. 12+2) count 2 extra. Change this if the gear doesn't match the game."
     },
     "update": {
         "title": "A new version is available",

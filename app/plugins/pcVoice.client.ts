@@ -1,5 +1,5 @@
 // On the PC app: speak voice-guidance phrases that the phone sends over the network.
-import { speakLocal } from "~/assets/utils/routing/voiceSpeaker";
+import { playClipsLocal, speakLocal } from "~/assets/utils/routing/voiceSpeaker";
 
 export default defineNuxtPlugin(() => {
     const api = (window as any).electronAPI;
@@ -12,7 +12,13 @@ export default defineNuxtPlugin(() => {
     } catch {}
 
     let chain: Promise<void> = Promise.resolve();
-    api.onSpeak((p: { text: string; lang: string; volume: number }) => {
-        chain = chain.then(() => speakLocal(p.text, p.lang, p.volume));
-    });
+    api.onSpeak(
+        (p: { text: string; lang: string; volume: number; clips?: string[] }) => {
+            chain = chain.then(() =>
+                p.clips?.length
+                    ? playClipsLocal(p.clips, p.volume)
+                    : speakLocal(p.text, p.lang, p.volume),
+            );
+        },
+    );
 });

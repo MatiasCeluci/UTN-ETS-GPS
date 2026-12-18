@@ -492,14 +492,20 @@ async function startWebServer() {
     // Voice guidance sent from the phone, spoken on this PC (headphones).
     server.post("/api/voice", (req, res) => {
         const text = String(req.body?.text ?? "").slice(0, 300);
-        const lang = String(req.body?.lang ?? "es-AR").slice(0, 12);
+        const lang = String(req.body?.lang ?? "es-ES").slice(0, 12);
         const volume = Math.min(1, Math.max(0, Number(req.body?.volume ?? 1)));
+        const clips = Array.isArray(req.body?.clips)
+            ? req.body.clips
+                  .map((c: unknown) => String(c))
+                  .filter((c: string) => /^[a-z0-9_]{1,40}$/.test(c))
+                  .slice(0, 6)
+            : [];
         const win = myCapacitorApp.getMainWindow();
-        if (!text || !win || win.isDestroyed()) {
+        if ((!text && !clips.length) || !win || win.isDestroyed()) {
             res.status(503).json({ ok: false });
             return;
         }
-        win.webContents.send("speak", { text, lang, volume });
+        win.webContents.send("speak", { text, lang, volume, clips });
         res.json({ ok: true });
     });
 

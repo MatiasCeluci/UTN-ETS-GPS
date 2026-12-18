@@ -4,6 +4,23 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.3.0
+- **Voz natural:** frases grabadas con una voz neuronal en español de España (ya no suena
+  robótica). Se puede elegir "Natural" o "Del sistema" en Ajustes › Navegación.
+  También suena en la PC si elegís que la voz salga por ahí.
+- **Zoom:** la cámara ya no se aleja sola al ir rápido; mantiene el zoom que pongas
+  y lo recuerda para la próxima vez.
+- **Marchas corregidas:** las cajas con reductoras (12+2) mostraban 2 de más.
+  Hay un ajuste "Corrección de marcha" por si tu camión es distinto.
+- **Buscar el remolque:** si todavía no cargaste, la ruta te lleva primero al remolque
+  (posición exacta) y, al engancharlo, sola al destino.
+- **Mejor depósito de entrega:** si la empresa tiene varios depósitos en la ciudad,
+  usa la distancia del GPS del juego para descartar los que no son.
+- **Destino arreglado:** ya no aparece texto raro en la barra de abajo.
+- **Panel del viaje:** tocando la barra de abajo se abre con la llegada (SIM / REAL),
+  el plazo de entrega y si llegás antes o tarde, el pago del trabajo, y barras de
+  descanso y combustible (autonomía en km).
+
 ## Versión 1.2.0
 - **Aviso de actualizaciones:** al abrir la app (celular y PC) te avisa si hay una versión
   nueva y elegís Actualizar, Ahora no u Omitir esta versión. También hay un botón

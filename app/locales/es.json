@@ -312,7 +312,10 @@
         "testOk": "Enviado",
         "testFail": "No llega a la PC",
         "phoneHint": "La voz sale por el parlante o los auriculares del celular.",
-        "pcHint": "La voz sale por la PC (tus auriculares). El programa de la PC tiene que estar abierto."
+        "pcHint": "La voz sale por la PC (tus auriculares). El programa de la PC tiene que estar abierto.",
+        "engine": "Tipo de voz",
+        "natural": "Natural",
+        "system": "Del sistema"
     },
     "turn": {
         "start_route": "Seguí la ruta",
@@ -339,7 +342,28 @@
         "timeLeft": "Quedan",
         "hudStyle": "Pantalla de manejo",
         "hudTrackSim": "GPS camionero",
-        "hudClassic": "Clásica"
+        "hudClassic": "Clásica",
+        "trailer": "Remolque",
+        "moreInfo": "Más información del viaje",
+        "arrival": "Llegada",
+        "clock": "Hora",
+        "restWord": "descanso",
+        "deadline": "Plazo",
+        "left": "quedan",
+        "early": "llegás {t} antes",
+        "late": "llegás {t} tarde",
+        "marketFreight": "Mercado de fletes",
+        "marketCargo": "Mercado de cargas",
+        "marketExternal": "Contratos externos",
+        "marketQuick": "Trabajo rápido",
+        "job": "Trabajo",
+        "pickupHint": "Primero buscá el remolque: la ruta te lleva a la bandera.",
+        "restFuel": "Descanso y combustible",
+        "restIn": "Descanso en",
+        "fuel": "Combustible",
+        "routeOptions": "Opciones de ruta",
+        "gearOffset": "Corrección de marcha",
+        "gearOffsetHint": "Las cajas con marchas reductoras (por ejemplo 12+2) cuentan 2 de más. Si la marcha no coincide con la del juego, cambiá este valor."
     },
     "update": {
         "title": "Hay una versión nueva",
