@@ -340,5 +340,17 @@
         "hudStyle": "Driving screen",
         "hudTrackSim": "Truck GPS",
         "hudClassic": "Classic"
+    },
+    "update": {
+        "title": "A new version is available",
+        "install": "Update",
+        "later": "Not now",
+        "skip": "Skip this version",
+        "downloading": "Downloading…",
+        "error": "Couldn't download the update. Try again later.",
+        "hintPhone": "The new file will download. Open it and tap Install; your settings are kept.",
+        "hintPc": "The installer downloads, opens and the app closes to update.",
+        "check": "Check for updates",
+        "upToDate": "You have the latest version"
     }
 }

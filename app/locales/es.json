@@ -340,5 +340,17 @@
         "hudStyle": "Pantalla de manejo",
         "hudTrackSim": "GPS camionero",
         "hudClassic": "Clásica"
+    },
+    "update": {
+        "title": "Hay una versión nueva",
+        "install": "Actualizar",
+        "later": "Ahora no",
+        "skip": "Omitir esta versión",
+        "downloading": "Descargando…",
+        "error": "No se pudo descargar la actualización. Probá de nuevo más tarde.",
+        "hintPhone": "Se va a descargar el archivo nuevo. Abrilo cuando termine y tocá Instalar: se actualiza sin perder tus ajustes.",
+        "hintPc": "Se descarga el instalador, se abre solo y el programa se cierra para actualizarse.",
+        "check": "Buscar actualizaciones",
+        "upToDate": "Tenés la última versión"
     }
 }

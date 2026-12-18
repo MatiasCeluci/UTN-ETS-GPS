@@ -39,7 +39,18 @@ function handleBack() {
     currentView.value = "main";
 }
 
-const appVersion = ref("1.1.0");
+const { currentVersion: appVersionStr, checkForUpdate } = useAppUpdate();
+const appVersion = ref(appVersionStr);
+const checkingUpdate = ref(false);
+const updateCheckMsg = ref("");
+
+async function onCheckUpdate() {
+    checkingUpdate.value = true;
+    updateCheckMsg.value = "";
+    const shown = await checkForUpdate(true);
+    checkingUpdate.value = false;
+    if (!shown) updateCheckMsg.value = t("update.upToDate");
+}
 
 onMounted(async () => {
     try {
@@ -237,6 +248,17 @@ onMounted(async () => {
                         <p>{{ t("common.trucknav") }} {{ appVersion }}</p>
                         <p>{{ t("common.trucknavMoto") }}</p>
                         <p class="based-on">{{ t("extra.basedOn") }}</p>
+                        <button
+                            type="button"
+                            class="check-update-btn"
+                            :disabled="checkingUpdate"
+                            @click="onCheckUpdate"
+                        >
+                            {{
+                                updateCheckMsg ||
+                                (checkingUpdate ? "…" : t("update.check"))
+                            }}
+                        </button>
                     </div>
                 </div>
 
@@ -264,6 +286,18 @@ onMounted(async () => {
 ></style>
 
 <style lang="scss" scoped>
+.footer .check-update-btn {
+    margin-top: 0.8rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, #ffffff 15%, transparent);
+    background: transparent;
+    color: var(--theme-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .footer .based-on {
     margin-top: 0.4rem;
     font-size: 1.1rem;

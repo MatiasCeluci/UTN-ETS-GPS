@@ -1,5 +1,18 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { readFileSync } from "node:fs";
+
+// Single source of truth for the app version (used by the update check).
+const appVersion = JSON.parse(
+    readFileSync(new URL("./electron/package.json", import.meta.url), "utf8"),
+).version;
+
 export default defineNuxtConfig({
+    runtimeConfig: {
+        public: {
+            appVersion,
+            updateRepo: "MatiasCeluci/TruckNav-ES",
+        },
+    },
     compatibilityDate: "2025-07-15",
     devtools: { enabled: false },
     ssr: false,

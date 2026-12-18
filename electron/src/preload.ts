@@ -55,6 +55,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     getDownloadedMaps: () => ipcRenderer.invoke("get-downloaded-maps"),
 
+    // App updates
+    installUpdate: (url: string) => ipcRenderer.invoke("install-update", url),
+    onUpdateProgress: (callback: (p: number) => void) =>
+        ipcRenderer.on("update-progress", (_event, p) => callback(p)),
+
     // Voice phrases sent from the phone to be spoken on this PC.
     onSpeak: (
         callback: (payload: { text: string; lang: string; volume: number }) => void,

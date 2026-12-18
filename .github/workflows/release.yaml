@@ -1,0 +1,116 @@
+name: Publicar versión (celular + PC)
+
+# Compila la app de Android y el instalador de Windows y los publica como
+# una "Release" de GitHub. La app usa esa Release para avisar que hay
+# una versión nueva.
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    version:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{ steps.v.outputs.version }}
+        steps:
+            - uses: actions/checkout@v4
+            - id: v
+              run: echo "version=$(node -p "require('./electron/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    build-windows:
+        needs: version
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "npm"
+            - run: npm install
+            - name: Build Nuxt
+              run: |
+                  npx nuxi build
+                  npx nuxi generate
+            - run: npx cap sync electron
+            - name: Build Windows installer
+              run: |
+                  cd electron
+                  npm install
+                  npm run electron:make -- --win
+            - name: Rename installer
+              shell: bash
+              run: |
+                  mkdir -p out
+                  cp electron/dist/*.exe "out/UTN-ETS-GPS-Setup-${{ needs.version.outputs.version }}.exe"
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: windows
+                  path: out/*.exe
+
+    build-android:
+        needs: version
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "npm"
+            - uses: actions/setup-java@v4
+              with:
+                  distribution: "zulu"
+                  java-version: "21"
+            - run: npm install
+            - name: Build Nuxt
+              run: |
+                  npx nuxi build
+                  npx nuxi generate
+            - run: npx cap sync android
+            - name: Restore signing key
+              env:
+                  KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+              run: |
+                  if [ -z "$KS_B64" ]; then
+                    echo "::error::Falta el secreto ANDROID_KEYSTORE_B64 (clave de firma). Sin ella las actualizaciones no se pueden instalar encima."
+                    exit 1
+                  fi
+                  echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+                  echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            - name: Build signed APK
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+              run: |
+                  cd android
+                  chmod +x gradlew
+                  ./gradlew assembleRelease
+                  mkdir -p ../out
+                  cp app/build/outputs/apk/release/app-release.apk "../out/UTN-ETS-GPS-${{ needs.version.outputs.version }}.apk"
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: android
+                  path: out/*.apk
+
+    release:
+        needs: [version, build-windows, build-android]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/download-artifact@v4
+              with:
+                  path: dist
+                  merge-multiple: true
+            - name: Release notes from CAMBIOS-ES.md
+              run: |
+                  V="${{ needs.version.outputs.version }}"
+                  awk -v v="## Versión $V" '$0==v{f=1;next} /^## /{if(f)exit} f' CAMBIOS-ES.md > notes.md
+                  [ -s notes.md ] || echo "Versión $V" > notes.md
+                  cat notes.md
+            - name: Create GitHub Release
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  V="${{ needs.version.outputs.version }}"
+                  gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
+                  gh release create "v$V" dist/* --title "UTN ETS GPS $V" --notes-file notes.md --latest

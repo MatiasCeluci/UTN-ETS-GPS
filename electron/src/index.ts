@@ -783,6 +783,53 @@ ipcMain.handle("get-downloaded-maps", () => {
     }
 });
 
+// ---- App updates: download the new installer from GitHub Releases and run it ----
+const UPDATE_URL_PREFIX =
+    "https://github.com/MatiasCeluci/TruckNav-ES/releases/download/";
+
+ipcMain.handle("install-update", async (event, url: string) => {
+    try {
+        if (typeof url !== "string" || !url.startsWith(UPDATE_URL_PREFIX)) {
+            return { ok: false, error: "invalid url" };
+        }
+        const res = await fetch(url, { redirect: "follow" });
+        if (!res.ok || !res.body) {
+            return { ok: false, error: `HTTP ${res.status}` };
+        }
+        const total = Number(res.headers.get("content-length") || 0);
+        const fileName = decodeURIComponent(url.split("/").pop() || "setup.exe");
+        const dest = path.join(app.getPath("temp"), fileName);
+
+        const fs = await import("fs");
+        const out = fs.createWriteStream(dest);
+        const reader = (res.body as any).getReader();
+        let received = 0;
+        let lastSent = 0;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            out.write(Buffer.from(value));
+            received += value.length;
+            if (total && Date.now() - lastSent > 200) {
+                lastSent = Date.now();
+                event.sender.send("update-progress", received / total);
+            }
+        }
+        await new Promise<void>((resolve, reject) => {
+            out.end(() => resolve());
+            out.on("error", reject);
+        });
+        event.sender.send("update-progress", 1);
+
+        const child = spawn(dest, [], { detached: true, stdio: "ignore" });
+        child.unref();
+        setTimeout(() => app.quit(), 1500);
+        return { ok: true };
+    } catch (e: any) {
+        return { ok: false, error: String(e?.message ?? e) };
+    }
+});
+
 ipcMain.on("open-external", (_event, url) => {
     shell.openExternal(url);
 });

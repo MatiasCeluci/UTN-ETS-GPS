@@ -4,6 +4,15 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.2.0
+- **Aviso de actualizaciones:** al abrir la app (celular y PC) te avisa si hay una versión
+  nueva y elegís Actualizar, Ahora no u Omitir esta versión. También hay un botón
+  "Buscar actualizaciones" al pie de Ajustes.
+- En la PC el instalador se descarga y se abre solo; en el celular se descarga el .apk nuevo
+  y se instala encima sin perder tus ajustes.
+- Incluye todo lo de la 1.1.0: pantalla de manejo estilo GPS camionero, cámara 3D,
+  recálculo más rápido y voz con distancias reales.
+
 ## Versión 1.1.0
 - **Pantalla de manejo estilo GPS camionero** (Ajustes › Navegación › Pantalla de manejo):
   cartel de giro arriba a la izquierda con distancia real y "Luego", relojes real y del

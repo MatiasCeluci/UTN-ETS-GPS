@@ -5,6 +5,7 @@ import { animate } from "motion";
 import { EASE } from "./types/easings.js";
 
 const { checkBaseMapStatus } = useGameSelection();
+const { checkForUpdate } = useAppUpdate();
 
 const isAppInitializing = ref(true);
 const isAppReady = useState("isAppReady", () => false);
@@ -37,6 +38,9 @@ onMounted(async () => {
 
     isAppInitializing.value = false;
     isAppReady.value = true;
+
+    // Ask GitHub if there's a newer version (shows a dialog if so).
+    setTimeout(() => checkForUpdate(), 1500);
 });
 </script>
 
@@ -49,6 +53,10 @@ onMounted(async () => {
         <NuxtLayout>
             <NuxtPage />
         </NuxtLayout>
+
+        <ClientOnly>
+            <UpdateDialog />
+        </ClientOnly>
     </UApp>
 </template>
 
