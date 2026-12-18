@@ -1,4 +1,5 @@
-export const DEVIATION_THRESHOLD_SQ = 0.0005;
+// Lower = detects leaving the route sooner (was 0.0005).
+export const DEVIATION_THRESHOLD_SQ = 0.00025;
 
 export function toRad(deg: number) {
     return (deg * Math.PI) / 180;

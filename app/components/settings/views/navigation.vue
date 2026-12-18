@@ -28,6 +28,11 @@ const voiceOutputOptions = computed(() => [
     { label: t("voiceUi.pc"), value: "pc" },
 ]);
 
+const hudStyleOptions = computed(() => [
+    { label: t("nav.hudTrackSim"), value: "tracksim" },
+    { label: t("nav.hudClassic"), value: "classic" },
+]);
+
 const voiceTestState = ref<"" | "ok" | "fail">("");
 
 async function testVoice() {
@@ -180,6 +185,25 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                         <div class="small-separator"></div>
 
                         <div class="option setting stacked">
+                        <div class="option-title">
+                            <div class="icon-wrapper">
+                                <Icon name="lucide:layout-dashboard" class="icon" />
+                            </div>
+
+                            <p>{{ t("nav.hudStyle") }}</p>
+                        </div>
+
+                        <SegmentedControl
+                            size="normal"
+                            :options="hudStyleOptions"
+                            :model-value="settings.hudStyle ?? 'tracksim'"
+                            @update:model-value="updateGlobal('hudStyle', $event)"
+                        />
+                    </div>
+
+                    <div class="small-separator"></div>
+
+                    <div class="option setting stacked">
                             <div class="option-title">
                                 <div class="icon-wrapper">
                                     <Icon name="lucide:headphones" class="icon" />

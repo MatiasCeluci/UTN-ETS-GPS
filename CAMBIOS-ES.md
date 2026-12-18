@@ -4,6 +4,21 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.1.0
+- **Pantalla de manejo estilo GPS camionero** (Ajustes › Navegación › Pantalla de manejo):
+  cartel de giro arriba a la izquierda con distancia real y "Luego", relojes real y del
+  juego arriba a la derecha, marcha y velocímetro con cartel de límite, combustible,
+  y barra de abajo con destino, km, REAL / SIM, carga y tiempo que queda.
+- **Cámara 3D** que sigue al camión con la flecha abajo de la pantalla y zoom automático
+  según la velocidad (se acerca antes de los giros).
+- **Flecha nueva** (círculo azul con borde blanco) y **ruta celeste gruesa** con flechas
+  blancas en cada giro. Tema nuevo por defecto: "GPS nocturno".
+- **Recálculo más rápido:** al salirse de la ruta calcula solo una ruta (antes 3),
+  reintenta a los 2 s (antes 5 s), detecta antes el desvío y también si vas en contra.
+- **Voz corregida:** dice la distancia real ("En 300 metros, gire a la derecha"), avisa
+  antes en autopista según la velocidad y encadena giros seguidos ("…y luego, a la izquierda").
+  Voz en español de España.
+
 ## Versión 1.0.0
 - **Nuevo nombre e ícono:** UTN ETS GPS (id Android `ar.utn.etsgps`, se instala aparte de TruckNav).
 - **Mapa estilo Apple Maps:** rutas con borde, etiquetas con halo, áreas y edificios suaves,

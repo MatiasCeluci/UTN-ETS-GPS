@@ -30,6 +30,8 @@ const truckState = reactive<TruckState>({
 
     fuel: 0,
     fuelCapacity: 0,
+    gear: 0,
+    cruiseControlActive: false,
     fuelRange: 0,
     avgConsumption: 0,
 });
@@ -232,6 +234,9 @@ export function useEtsTelemetry() {
             fuelCapacity: fuelCapacity,
             fuelRange: fuelRange,
             avgConsumption: avgConsumption,
+            gear: Number(data?.truck?.current?.dashboard?.currentGear ?? 0),
+            cruiseControlActive: !!data?.truck?.current?.dashboard
+                ?.cruiseControlActive,
         });
 
         const { engine, transmission, cabin, chassis, wheels } =

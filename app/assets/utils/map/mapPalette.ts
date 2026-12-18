@@ -61,6 +61,36 @@ export function getMapPalette(p: {
     themeColor: string;
 }): MapPalette {
     const isLight = luminance(p.landColor) > 0.35;
+    let look = "apple";
+    try {
+        look = useSettings().settings.value.uiTheme === "navNight" ? "nav" : "apple";
+    } catch {}
+
+    if (look === "nav") {
+        // Dedicated truck-GPS look: navy map, steel-blue roads, orange yards.
+        return {
+            isLight: false,
+            sea: p.backgroundColor,
+            land: p.landColor,
+            countryTint: mix(p.landColor, "#000000", 0.08),
+            countryTintOpacity: 0.35,
+            stateBorder: mix(p.landColor, "#ffffff", 0.15),
+            road: p.roadColor,
+            roadCasing: mix(p.landColor, "#000000", 0.35),
+            areas: mix(p.landColor, p.roadColor, 0.3),
+            prefabArea: mix(p.landColor, p.roadColor, 0.45),
+            prefabCompany: "#e9a23b",
+            building: mix(p.landColor, p.roadColor, 0.5),
+            companyBuilding: "#f6c57a",
+            labelCity: "#e8edf5",
+            labelCapital: "#ffffff",
+            labelVillage: "#9fb0c8",
+            labelCountry: "#8ea1bd",
+            labelHalo: mix(p.landColor, "#000000", 0.4),
+            route: p.routeColor,
+            routeCasing: mix(p.routeColor, "#000000", 0.55),
+        };
+    }
 
     if (isLight) {
         return {

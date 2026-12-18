@@ -116,6 +116,7 @@ const {
     focusTruckInitial,
     easeToPoint,
     restoreCameraMode,
+    setAutoZoomTarget,
 } = useMapCamera(map);
 
 const {
@@ -447,6 +448,7 @@ watch(
         activeSettings.value.roadColor,
         activeSettings.value.routeColor,
         activeSettings.value.themeColor,
+        settings.value.uiTheme,
     ],
     () => {
         if (!map.value) return;
@@ -714,6 +716,28 @@ function toggleEnableClicking() {
 
     notificationPing.value++;
 }
+
+// Auto zoom while navigating (zoom out on the highway, zoom in before a turn).
+watch(
+    [truckSpeed, nextTurnDistance, isNavigating, scale],
+    () => {
+        if (!isNavigating.value) {
+            setAutoZoomTarget(null);
+            return;
+        }
+        const kmh = Math.abs(truckSpeed.value ?? 0);
+        const t = Math.min(1, Math.max(0, (kmh - 20) / 100));
+        let zoom = 12.3 - t * 1.7;
+        const sc = scale.value > 0 ? scale.value : 19;
+        const turnMeters = ((nextTurnDistance.value ?? 0) * 1000) / sc;
+        if (turnMeters > 0 && turnMeters < 350) zoom = Math.max(zoom, 12.1);
+        setAutoZoomTarget(zoom);
+    },
+);
+
+const isTrackSimHud = computed(
+    () => (settings.value.hudStyle ?? "tracksim") === "tracksim",
+);
 
 function toggleSearchBar() {
     isSearchBarOn.value = !isSearchBarOn.value;
@@ -984,9 +1008,29 @@ watch(
             <AnimTransition type="fade">
                 <div
                     class="map-ui-layer"
+                    :class="{ 'hud-tracksim': isTrackSimHud }"
                     v-show="activeTab === 'drive'"
                     key="drive"
                 >
+                    <TrackSimHud
+                        v-if="isTrackSimHud && !selectedPreviewItem"
+                        :upcoming-turns="fullRouteDirections"
+                        :distance-to-next-turn-km="nextTurnDistance"
+                        :is-navigating="isNavigating"
+                        :show-turn-panel="activeSettings.hasTurnNavigation"
+                        :destination-name="destinationName"
+                        :route-distance-converted="routeDistanceConverted"
+                        :distance-unit="distanceUnit"
+                        :route-eta-game-hours="routeEtaGameHours"
+                        :route-eta-game-minutes="routeEtaGameMinutes"
+                        :route-eta-real-hours="routeEtaRealHours"
+                        :route-eta-real-minutes="routeEtaRealMinutes"
+                        :is-route-active="isRouteActive"
+                        @open-search="toggleSearchBar"
+                        @open-settings="activeTab = 'settings'"
+                        @toggle-sheet="toggleIsSheetHidden"
+                    />
+
                     <AnimTransitionGroup
                         type="turnCard"
                         class="maneuver-notifications-wrapper safe-side-left"
@@ -995,7 +1039,9 @@ watch(
 
                         <ManeuverCard
                             v-if="
-                                isNavigating && activeSettings.hasTurnNavigation
+                                !isTrackSimHud &&
+                                isNavigating &&
+                                activeSettings.hasTurnNavigation
                             "
                             :upcoming-turns="fullRouteDirections"
                             :distance-to-next-turn="nextTurnDistance"
@@ -1133,7 +1179,10 @@ watch(
                         </HudButton>
                     </div>
 
-                    <div class="speed-limit-wrapper safe-side-left">
+                    <div
+                        v-if="!isTrackSimHud"
+                        class="speed-limit-wrapper safe-side-left"
+                    >
                         <AnimTransition type="view">
                             <SpeedLimit v-if="!selectedPreviewItem" />
                         </AnimTransition>
@@ -1159,7 +1208,7 @@ watch(
                         />
 
                         <div
-                            v-else
+                            v-else-if="!isTrackSimHud"
                             :class="{
                                 'no-bottom-card':
                                     !settings.activeUiComponents.includes(
@@ -1210,6 +1259,7 @@ watch(
                         @click="clickCardView"
                         class="drive-hud-panel safe-side-right"
                         v-if="
+                            !isTrackSimHud &&
                             settings.activeUiComponents.includes(
                                 'details-cards',
                             )
@@ -1284,6 +1334,7 @@ watch(
             </AnimTransition>
 
             <BottomPillTabs
+                v-show="!(isTrackSimHud && activeTab === 'drive')"
                 v-model="activeTab"
                 @tab-clicked="handleTabClicked"
             />

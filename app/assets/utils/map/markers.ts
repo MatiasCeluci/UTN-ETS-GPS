@@ -12,18 +12,26 @@ export const generateTruckIcon = (
         const scale = 3;
         const size = 40;
 
+        // Blue disc with white ring and white arrow (dedicated-GPS look).
+        const disc = discEnabled ? arrowColor : "transparent";
+        const discDark = darkenColor(arrowColor, 0.25);
+        void dark;
+        void discColor;
         const svgString = `
-            <svg width="${size * scale}" height="${
-            size * scale
-        }" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="32" fill="${
-                    discEnabled ? discColor : "transparent"
-                }"/>
-
-                <path 
-                    d="M19.12 39.175L29.2716 16.9684C30.3399 14.6315 33.6601 14.6315 34.7284 16.9684L44.88 39.175C46.0062 41.6385 43.549 44.215 41.0349 43.2067L33.1167 40.0312C32.4 39.7437 31.6 39.7437 30.8833 40.0312L22.9651 43.2067C20.451 44.215 17.9938 41.6385 19.12 39.175Z" 
-                    fill="${dark}"
-                />
+            <svg width="${size * scale}" height="${size * scale}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="g" cx="50%" cy="35%" r="70%">
+                        <stop offset="0%" stop-color="${disc}"/>
+                        <stop offset="100%" stop-color="${discEnabled ? discDark : "transparent"}"/>
+                    </radialGradient>
+                    <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#000" flood-opacity="0.45"/>
+                    </filter>
+                </defs>
+                <g filter="url(#s)">
+                    <circle cx="32" cy="32" r="27" fill="url(#g)" stroke="#ffffff" stroke-width="4"/>
+                    <path d="M32 14 L44.5 42.5 L32 36.5 L19.5 42.5 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                </g>
             </svg>
         `;
 

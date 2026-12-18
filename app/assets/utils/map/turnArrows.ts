@@ -2,7 +2,7 @@ import type { DirectionStep } from "../routing/directions";
 import { getBearing, getSquaredDist } from "./maths";
 
 const ARROW_HEAD_OFFSET_M = 30;
-const MAX_ARROWS_TO_SHOW = 2;
+const MAX_ARROWS_TO_SHOW = 4;
 
 const { activeSettings } = useSettings();
 

@@ -187,7 +187,8 @@
         "oled": "Negro OLED",
         "pampa": "Pampa nocturna",
         "appleDark": "Mapa oscuro",
-        "appleLight": "Mapa claro"
+        "appleLight": "Mapa claro",
+        "navNight": "GPS nocturno"
     },
     "sheetSlide": {
         "routes": "Rutas",
@@ -278,23 +279,30 @@
         "clocksDescription": "Muestra la hora del juego y la hora real juntas."
     },
     "voice": {
-        "arrived": "Llegaste a destino.",
-        "exit_highway": "Tomá la salida.",
+        "arrived": "Ha llegado a su destino.",
+        "exit_highway": "Tome la salida.",
         "in_500m": "En 500 metros,",
         "in_half_mile": "En media milla,",
-        "keep_left": "Mantenete a la izquierda.",
-        "keep_right": "Mantenete a la derecha.",
-        "roundabout_exit": "En la rotonda, tomá la salida.",
-        "roundabout_exit_1": "En la rotonda, tomá la primera salida.",
-        "roundabout_exit_2": "En la rotonda, tomá la segunda salida.",
-        "roundabout_exit_3": "En la rotonda, tomá la tercera salida.",
-        "roundabout_exit_4": "En la rotonda, tomá la cuarta salida.",
-        "roundabout_exit_5": "En la rotonda, tomá la quinta salida.",
-        "roundabout_exit_6": "En la rotonda, tomá la sexta salida.",
-        "start_route": "Ruta calculada. Arrancamos.",
-        "turn_left": "Doblá a la izquierda.",
-        "turn_right": "Doblá a la derecha.",
-        "test": "Hola, soy la voz de tu GPS. Así me vas a escuchar."
+        "keep_left": "Manténgase a la izquierda.",
+        "keep_right": "Manténgase a la derecha.",
+        "roundabout_exit": "En la rotonda, tome la salida.",
+        "roundabout_exit_1": "En la rotonda, tome la primera salida.",
+        "roundabout_exit_2": "En la rotonda, tome la segunda salida.",
+        "roundabout_exit_3": "En la rotonda, tome la tercera salida.",
+        "roundabout_exit_4": "En la rotonda, tome la cuarta salida.",
+        "roundabout_exit_5": "En la rotonda, tome la quinta salida.",
+        "roundabout_exit_6": "En la rotonda, tome la sexta salida.",
+        "start_route": "Ruta calculada. Siga la ruta indicada.",
+        "turn_left": "Gire a la izquierda.",
+        "turn_right": "Gire a la derecha.",
+        "test": "Hola. Soy la voz de su navegador. En trescientos metros, gire a la derecha.",
+        "inDistance": "En {d},",
+        "meters": "{n} metros",
+        "km1": "1 kilómetro",
+        "kms": "{n} kilómetros",
+        "miles": "{n} millas",
+        "feet": "{n} pies",
+        "andThen": "y luego,"
     },
     "voiceUi": {
         "output": "Dónde suena la voz",
@@ -321,5 +329,16 @@
         "roundabout_exit_4": "4.ª salida en la rotonda",
         "roundabout_exit_5": "5.ª salida en la rotonda",
         "roundabout_exit_6": "6.ª salida en la rotonda"
+    },
+    "nav": {
+        "then": "Luego",
+        "gear": "MARCHA",
+        "pcConnected": "PC conectada",
+        "noDestination": "Sin destino",
+        "tapToRoute": "Tocá para elegir un destino",
+        "timeLeft": "Quedan",
+        "hudStyle": "Pantalla de manejo",
+        "hudTrackSim": "GPS camionero",
+        "hudClassic": "Clásica"
     }
 }

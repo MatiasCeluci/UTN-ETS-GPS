@@ -9,7 +9,7 @@ const { t } = useTranslations();
 const isFontSelectOpened = ref(false);
 
 const themeCards = computed(() =>
-    (["appleDark", "appleLight", "pampa", "oled", "classic"] as UiTheme[]).map((id) => ({
+    (["navNight", "appleDark", "appleLight", "pampa", "oled", "classic"] as UiTheme[]).map((id) => ({
         id,
         label: t(`themes.${id}`),
         ui: UI_PALETTES[id],

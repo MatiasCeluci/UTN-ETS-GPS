@@ -12,19 +12,19 @@ interface TierVoice {
 const { scale } = useEtsTelemetry();
 const { mapScaleConfig } = useCityData();
 
-function getDistanceTier(
-    realMeters: number,
-    imperial: boolean,
-): TierVoice | null {
-    if (!imperial) {
-        if (realMeters <= 80) return { tier: 0, clipKey: "now" };
-        if (realMeters <= 320) return { tier: 1, clipKey: "in_500m" };
-    } else {
-        if (realMeters <= 80) return { tier: 0, clipKey: "now" };
-        if (realMeters <= 320) return { tier: 1, clipKey: "in_half_mile" };
-    }
-
-    return null;
+/**
+ * Announcement points in real road meters, scaled with speed so there is
+ * time to react on the highway:
+ *  tier 2 = early ("En 1 kilómetro…"), tier 1 = prepare ("En 300 metros…"),
+ *  tier 0 = now ("Gire a la derecha").
+ */
+function getTierThresholds(speedKmh: number) {
+    const v = Math.max(0, speedKmh) / 3.6;
+    return {
+        early: speedKmh > 65 ? 1500 : 800,
+        prepare: Math.max(220, v * 11),
+        now: Math.max(45, v * 3.2),
+    };
 }
 
 export function useVoiceNavigation(options: {
@@ -34,9 +34,10 @@ export function useVoiceNavigation(options: {
 }) {
     const { settings, activeSettings } = useSettings();
     const { t, locale } = useTranslations();
+    const { truckSpeed } = useEtsTelemetry();
 
     const VOICE_LANG: Record<string, string> = {
-        es: "es-AR",
+        es: "es-ES",
         en: "en-US",
         de: "de-DE",
         fr: "fr-FR",
@@ -55,8 +56,33 @@ export function useVoiceNavigation(options: {
     const lowerFirst = (str: string) =>
         str ? str.charAt(0).toLowerCase() + str.slice(1) : str;
 
-    function say(keys: string[], volume: number) {
+    function spokenDistance(meters: number) {
+        const isImperial = activeSettings.value.units === "imperial";
+        if (isImperial) {
+            const miles = meters / 1609.34;
+            if (miles >= 0.75) {
+                const r = Math.round(miles * 2) / 2;
+                return t("voice.miles").replace("{n}", `${r}`);
+            }
+            const feet = Math.round((meters * 3.28084) / 100) * 100;
+            return t("voice.feet").replace("{n}", `${Math.max(100, feet)}`);
+        }
+        if (meters >= 950) {
+            const km = Math.round(meters / 500) / 2;
+            if (km === 1) return t("voice.km1");
+            return t("voice.kms").replace(
+                "{n}",
+                `${km}`.replace(".", locale.value === "es" ? "," : "."),
+            );
+        }
+        const step = meters < 300 ? 50 : 100;
+        const m = Math.max(50, Math.round(meters / step) * step);
+        return t("voice.meters").replace("{n}", `${m}`);
+    }
+
+    function say(keys: string[], volume: number, prefix?: string) {
         const parts = keys.map(phrase).filter(Boolean);
+        if (prefix) parts.unshift(prefix);
         const text =
             parts.length > 1
                 ? `${parts[0]} ${lowerFirst(parts.slice(1).join(" "))}`
@@ -115,20 +141,21 @@ export function useVoiceNavigation(options: {
                 if (realMeters > 65) return;
             }
 
-            const isImperial = activeSettings.value.units === "imperial";
-            const match =
-                currentTurn.type === "destination"
-                    ? realMeters <= 65
-                        ? { tier: 0, clipKey: "now" }
-                        : null
-                    : getDistanceTier(realMeters, isImperial);
+            const th = getTierThresholds(Math.abs(truckSpeed.value ?? 0));
 
-            if (!match) return;
+            let tier: number | null = null;
+            if (currentTurn.type === "destination") {
+                tier = realMeters <= 65 ? 0 : null;
+            } else if (realMeters <= th.now) tier = 0;
+            else if (realMeters <= th.prepare) tier = 1;
+            else if (realMeters <= th.early) tier = 2;
 
+            if (tier === null) return;
+
+            // Roundabouts and arrival: only the "prepare" and "now" calls.
             if (
-                (currentTurn.type === "destination" ||
-                    currentTurn.type === "roundabout") &&
-                match.tier > 0
+                (currentTurn.type === "destination" && tier > 0) ||
+                (currentTurn.type === "roundabout" && tier > 1)
             ) {
                 return;
             }
@@ -138,24 +165,50 @@ export function useVoiceNavigation(options: {
             )}`;
 
             const lastTier = spokenTierByTurn.get(turnKey) ?? 99;
-            if (match.tier >= lastTier) return;
+            if (tier >= lastTier) return;
 
-            if (lastTier === 99 && match.tier === 1 && realMeters < 180) {
-                spokenTierByTurn.set(turnKey, 1);
+            // Just after a previous turn we may already be inside a tier:
+            // skip the early call if we're nearly at "prepare".
+            if (lastTier === 99 && tier === 2 && realMeters < th.prepare * 1.4) {
+                spokenTierByTurn.set(turnKey, 2);
                 return;
             }
 
-            spokenTierByTurn.set(turnKey, match.tier);
+            spokenTierByTurn.set(turnKey, tier);
 
             if (spokenTierByTurn.size > 20) {
                 const oldest = spokenTierByTurn.keys().next().value;
                 if (oldest) spokenTierByTurn.delete(oldest);
             }
 
-            if (match.clipKey === "now") {
-                say([currentTurn.voiceKey], volume);
+            if (tier === 0) {
+                // "Gire a la derecha y luego, a la izquierda" when the next one is close.
+                const after = options.upcomingTurns.value[2];
+                const gapMeters =
+                    after?.cumulativeKm !== undefined &&
+                    currentTurn.cumulativeKm !== undefined
+                        ? ((after.cumulativeKm - currentTurn.cumulativeKm) *
+                              1000) /
+                          currentScale
+                        : Infinity;
+                if (
+                    after?.voiceKey &&
+                    after.type !== "destination" &&
+                    gapMeters < 200
+                ) {
+                    const first = phrase(currentTurn.voiceKey).replace(/[.]$/, "");
+                    const second = lowerFirst(phrase(after.voiceKey));
+                    say([], volume, `${first} ${t("voice.andThen")} ${second}`);
+                } else {
+                    say([currentTurn.voiceKey], volume);
+                }
             } else {
-                say([match.clipKey, currentTurn.voiceKey], volume);
+                const dist = spokenDistance(realMeters);
+                say(
+                    [currentTurn.voiceKey],
+                    volume,
+                    t("voice.inDistance").replace("{d}", dist),
+                );
             }
         },
         { immediate: true },

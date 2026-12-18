@@ -982,13 +982,13 @@ export const useRouteController = (
                         ["linear"],
                         ["zoom"],
                         6,
-                        4,
+                        5,
                         10,
-                        10,
+                        13,
                         11.5,
+                        18,
                         14,
-                        14,
-                        24,
+                        30,
                     ],
                 },
             },
@@ -1008,13 +1008,13 @@ export const useRouteController = (
                         ["linear"],
                         ["zoom"],
                         6,
-                        2.5,
+                        3.5,
                         10,
-                        7,
+                        10,
                         11.5,
-                        10,
                         14,
-                        18,
+                        14,
+                        24,
                     ],
                 },
             },
@@ -1108,7 +1108,7 @@ export const useRouteController = (
             arrowImg.src =
                 "data:image/svg+xml;charset=utf-8," +
                 encodeURIComponent(
-                    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 20L12 16L22 20L12 2Z" fill="white" stroke="#1c1c1c" stroke-width="2" stroke-linejoin="round"/></svg>',
+                    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 20L12 16L22 20L12 2Z" fill="white" stroke="#0b1a2a" stroke-opacity="0.5" stroke-width="1.5" stroke-linejoin="round"/></svg>',
                 );
         }
 
@@ -1124,15 +1124,17 @@ export const useRouteController = (
                 source: "turn-arrows-line-source",
                 layout: { "line-join": "round", "line-cap": "round" },
                 paint: {
-                    "line-color": "#1c1c1c",
+                    "line-color": "#0b1a2a",
+                    "line-opacity": 0.55,
+                    "line-blur": 1,
                     "line-width": [
                         "interpolate",
                         ["linear"],
                         ["zoom"],
                         10,
-                        9,
+                        10,
                         15,
-                        15,
+                        17,
                     ],
                 },
             });
@@ -1272,6 +1274,7 @@ export const useRouteController = (
      * @returns Void if data is invalid to prevent crashes.
      */
     const lastRecalcTime = ref(0);
+    const offRouteStrikes = ref(0);
     const updateRouteProgress = (
         truckCoords: [number, number],
         truckHeading: number,
@@ -1416,10 +1419,25 @@ export const useRouteController = (
             }
         }
 
-        if (minSqDist > activeThreshold) {
+        // Off-route detection: far from the line, or clearly driving the
+        // wrong way along it (U-turn / missed exit onto a parallel road).
+        let isOffRoute = minSqDist > activeThreshold;
+        if (!isOffRoute && !isTruckInYard.value && !isYardStart.value) {
+            const segBearing = getBearing(segA, segB);
+            let diff = Math.abs(((truckHeading - segBearing) % 360) + 360) % 360;
+            if (diff > 180) diff = 360 - diff;
+            const wrongWay =
+                diff > 115 && Math.abs(avgSpeed) > 8 && segLenSq > 1e-10;
+            const drifting = minSqDist > activeThreshold * 0.25;
+            if (wrongWay && drifting) offRouteStrikes.value++;
+            else offRouteStrikes.value = 0;
+            isOffRoute = offRouteStrikes.value >= 3;
+        }
+
+        if (isOffRoute) {
             if (
                 isCalculating.value ||
-                Date.now() - lastRecalcTime.value < 5000
+                Date.now() - lastRecalcTime.value < 2000
             ) {
                 lastMathPos.value = null;
                 return;
@@ -1427,13 +1445,16 @@ export const useRouteController = (
 
             if (waypointList.value.length > 0) {
                 lastRecalcTime.value = Date.now();
+                offRouteStrikes.value = 0;
                 console.log("Deviation detected! Recalculating...");
+                // Only the preferred route: computing 3 alternatives made
+                // rerouting several times slower.
                 handleMultiRouteCalculation(
                     truckCoords,
                     truckHeading,
                     sdkScale,
                     avgSpeed,
-                    true,
+                    false,
                     waypointList.value,
                 );
                 return;

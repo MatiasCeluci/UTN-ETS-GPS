@@ -238,7 +238,8 @@
         "oled": "OLED Black",
         "pampa": "Pampa Night",
         "appleDark": "Dark map",
-        "appleLight": "Light map"
+        "appleLight": "Light map",
+        "navNight": "Night GPS"
     },
     "extra": {
         "best": "Best",
@@ -294,7 +295,14 @@
         "start_route": "Route calculated. Let's go.",
         "turn_left": "Turn left.",
         "turn_right": "Turn right.",
-        "test": "Hi, this is your GPS voice."
+        "test": "Hi, this is your GPS voice.",
+        "inDistance": "In {d},",
+        "meters": "{n} meters",
+        "km1": "1 kilometer",
+        "kms": "{n} kilometers",
+        "miles": "{n} miles",
+        "feet": "{n} feet",
+        "andThen": "then"
     },
     "voiceUi": {
         "output": "Voice output",
@@ -321,5 +329,16 @@
         "roundabout_exit_4": "4th exit at the roundabout",
         "roundabout_exit_5": "5th exit at the roundabout",
         "roundabout_exit_6": "6th exit at the roundabout"
+    },
+    "nav": {
+        "then": "Then",
+        "gear": "GEAR",
+        "pcConnected": "PC connected",
+        "noDestination": "No destination",
+        "tapToRoute": "Tap to choose a destination",
+        "timeLeft": "Time left",
+        "hudStyle": "Driving screen",
+        "hudTrackSim": "Truck GPS",
+        "hudClassic": "Classic"
     }
 }

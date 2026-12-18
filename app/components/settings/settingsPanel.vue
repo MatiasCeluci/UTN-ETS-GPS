@@ -39,7 +39,7 @@ function handleBack() {
     currentView.value = "main";
 }
 
-const appVersion = ref("1.0.0");
+const appVersion = ref("1.1.0");
 
 onMounted(async () => {
     try {

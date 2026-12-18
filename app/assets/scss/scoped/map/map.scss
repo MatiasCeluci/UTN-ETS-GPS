@@ -209,3 +209,20 @@
         }
     }
 }
+
+/* ---------- TrackSim-style HUD mode ---------- */
+.hud-tracksim {
+    --tracksim-bar-height: 11.6rem;
+
+    .hud-buttons {
+        top: 6.4rem;
+    }
+
+    .maneuver-notifications-wrapper {
+        top: 1.4rem;
+    }
+
+    &:has(.turn-panel) .maneuver-notifications-wrapper {
+        top: 13.2rem;
+    }
+}

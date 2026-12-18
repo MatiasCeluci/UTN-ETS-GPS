@@ -27,6 +27,13 @@ export const useMapCamera = (map: Ref<Map | null>) => {
 
     let wasMoving = false;
 
+    // Auto zoom while navigating: zoom out at speed, zoom in before turns.
+    let autoZoomTarget: number | null = null;
+    let autoZoomCurrent: number | null = null;
+    const setAutoZoomTarget = (zoom: number | null) => {
+        autoZoomTarget = zoom;
+    };
+
     const initMarker = (imgSrc: string, size: number) => {
         if (!map.value) return;
         if (!markerEl) {
@@ -74,7 +81,8 @@ export const useMapCamera = (map: Ref<Map | null>) => {
         const height = container.clientHeight;
         const width = container.clientWidth;
         const isLandscape = width > height;
-        const topRatio = isLandscape ? 0.3 : 0.4;
+        // Truck sits in the lower part of the screen so you see the road ahead.
+        const topRatio = isLandscape ? 0.42 : 0.52;
 
         cachedPadding = {
             top: Math.round(height * topRatio),
@@ -112,9 +120,8 @@ export const useMapCamera = (map: Ref<Map | null>) => {
         const bearing = map.value.getBearing();
 
         const screenRot = currentTruckHeading - bearing;
-        const effectivePitch = pitch * 0.83;
-
-        markerEl.style.transform = `translate(-50%, -50%) translate(${pos.x}px, ${pos.y}px) rotateX(${effectivePitch}deg) rotateZ(${screenRot}deg)`;
+        void pitch;
+        markerEl.style.transform = `translate(-50%, -50%) translate(${pos.x}px, ${pos.y}px) rotateZ(${screenRot}deg)`;
     };
 
     let lastJumpLng = NaN;
@@ -161,7 +168,24 @@ export const useMapCamera = (map: Ref<Map | null>) => {
                 const nextBearing = isHeadingActive.value
                     ? currentTruckHeading
                     : 0;
+
+                let zoomChanged = false;
+                if (isNavigating.value && autoZoomTarget !== null) {
+                    if (autoZoomCurrent === null) {
+                        autoZoomCurrent = map.value.getZoom();
+                    }
+                    const dz = autoZoomTarget - autoZoomCurrent;
+                    if (Math.abs(dz) > 0.002) {
+                        autoZoomCurrent +=
+                            dz * (1 - Math.exp(-1.6 * Math.max(dt, 0.001)));
+                        zoomChanged = true;
+                    }
+                } else {
+                    autoZoomCurrent = null;
+                }
+
                 const changed =
+                    zoomChanged ||
                     currentTruckCoords[0] !== lastJumpLng ||
                     currentTruckCoords[1] !== lastJumpLat ||
                     nextBearing !== lastJumpBearing ||
@@ -173,11 +197,15 @@ export const useMapCamera = (map: Ref<Map | null>) => {
                     lastJumpBearing = nextBearing;
                     lastJumpNavigating = isNavigating.value;
 
-                    map.value.jumpTo({
+                    const jump: any = {
                         center: [currentTruckCoords[0], currentTruckCoords[1]],
                         bearing: nextBearing,
                         padding: getPadding(),
-                    });
+                    };
+                    if (isNavigating.value && autoZoomCurrent !== null) {
+                        jump.zoom = autoZoomCurrent;
+                    }
+                    map.value.jumpTo(jump);
                 }
             }
 
@@ -230,6 +258,7 @@ export const useMapCamera = (map: Ref<Map | null>) => {
             isCameraLocked.value = false;
             lastJumpLng = NaN;
             easingUntil = 0;
+            autoZoomCurrent = null;
 
             if (autoLockTimer) {
                 clearTimeout(autoLockTimer);
@@ -491,11 +520,12 @@ export const useMapCamera = (map: Ref<Map | null>) => {
         targetCoords = [...coords] as [number, number];
         targetHeading = heading;
 
+        autoZoomCurrent = null;
         flyCameraTo({
             center: coords,
             bearing: heading,
-            zoom: 11,
-            pitch: 50,
+            zoom: 11.4,
+            pitch: 58,
             padding: getPadding(),
         });
     };
@@ -554,5 +584,6 @@ export const useMapCamera = (map: Ref<Map | null>) => {
         focusTruckInitial,
         easeToPoint,
         restoreCameraMode,
+        setAutoZoomTarget,
     };
 };

@@ -5,7 +5,7 @@ export type TextTheme = "light" | "dark";
 export type RouteTimeMode = "game" | "real";
 export type UiComponent = "speed" | "speedLimit" | "clocks" | "details-cards";
 export type RouteMode = "best" | "shortest" | "scenic";
-export type UiTheme = "appleDark" | "appleLight" | "classic" | "oled" | "pampa";
+export type UiTheme = "navNight" | "appleDark" | "appleLight" | "classic" | "oled" | "pampa";
 
 interface UiPalette {
     bg: string;
@@ -16,6 +16,13 @@ interface UiPalette {
 }
 
 export const UI_PALETTES: Record<UiTheme, UiPalette> = {
+    navNight: {
+        bg: "#0e121c",
+        primary: "#161c2a",
+        accent: "#232b3d",
+        lightBtn: "#232b3d",
+        btnAccent: "#121726",
+    },
     appleDark: {
         bg: "#1c1c1e",
         primary: "#2c2c2e",
@@ -68,6 +75,18 @@ type PresetColors = Pick<
 >;
 
 export const THEME_PRESETS: Record<UiTheme, PresetColors> = {
+    navNight: {
+        themeColor: "#1ec8f5",
+        textColor: "dark",
+        routeColor: "#1ec8f5",
+        backgroundColor: "#141b29",
+        landColor: "#1a2232",
+        roadColor: "#3d5677",
+        arrowColor: "#1a73e8",
+        discColor: "#1a73e8",
+        rimColor: "#ffffff",
+        glowColor: "#1ec8f5",
+    },
     appleDark: {
         themeColor: "#0a84ff",
         textColor: "light",
@@ -189,6 +208,7 @@ export interface AppSettingsState {
     uiTheme: UiTheme;
     recentIPs: string[];
     voiceOutput: "device" | "pc";
+    hudStyle: "tracksim" | "classic";
     routeTimeMode: RouteTimeMode;
     uiScale: number;
     mapElFontScale: number;
@@ -199,7 +219,7 @@ export interface AppSettingsState {
 }
 
 const DEFAULT_PROFILE: GameProfile = {
-    ...THEME_PRESETS.appleDark,
+    ...THEME_PRESETS.navNight,
     discEnabled: true,
     glowEnabled: false,
     outerRimEnabled: true,
@@ -208,7 +228,7 @@ const DEFAULT_PROFILE: GameProfile = {
     lastJob: { initialMinutes: 0, key: "", lastRoute: [] },
     hasTurnNavigation: true,
     hasVoiceNavigation: true,
-    drawTurnNavigation: false,
+    drawTurnNavigation: true,
     fontFamily: "Jakarta",
     activeMod: "none",
     routeMode: "best",
@@ -229,13 +249,14 @@ const DEFAULT_SETTINGS: AppSettingsState = {
         },
     },
     hudBtnSize: 31,
-    truckMarkerSize: 40,
+    truckMarkerSize: 48,
     compactTripFontSize: 2,
     activeUiComponents: ["speedLimit", "speed", "clocks", "details-cards"],
     locale: "es",
-    uiTheme: "appleDark",
+    uiTheme: "navNight",
     recentIPs: [],
     voiceOutput: "device",
+    hudStyle: "tracksim",
     routeTimeMode: "game",
     uiScale: 100,
     autoStartNav: false,
@@ -259,7 +280,7 @@ export const useSettings = () => {
 
     const applySideEffects = () => {
         const palette =
-            UI_PALETTES[settings.value.uiTheme] || UI_PALETTES.appleDark;
+            UI_PALETTES[settings.value.uiTheme] || UI_PALETTES.navNight;
         const rootStyle = document.documentElement.style;
         rootStyle.setProperty("--ui-bg", palette.bg);
         rootStyle.setProperty("--ui-primary", palette.primary);
