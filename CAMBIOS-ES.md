@@ -4,6 +4,10 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.3.1
+- **Arreglo:** actualizar desde la PC daba un error ("spawn EACCES") al abrir el
+  instalador. Ahora se abre bien y Windows pide permiso de administrador como siempre.
+
 ## Versión 1.3.0
 - **Voz natural:** frases grabadas con una voz neuronal en español de España (ya no suena
   robótica). Se puede elegir "Natural" o "Del sistema" en Ajustes › Navegación.

@@ -827,9 +827,14 @@ ipcMain.handle("install-update", async (event, url: string) => {
         });
         event.sender.send("update-progress", 1);
 
-        const child = spawn(dest, [], { detached: true, stdio: "ignore" });
-        child.unref();
-        setTimeout(() => app.quit(), 1500);
+        // Open through the Windows shell: the installer needs admin rights and
+        // only the shell can show the UAC prompt (spawn fails with EACCES).
+        const { shell } = await import("electron");
+        const openError = await shell.openPath(dest);
+        if (openError) {
+            return { ok: false, error: openError };
+        }
+        setTimeout(() => app.quit(), 2500);
         return { ok: true };
     } catch (e: any) {
         return { ok: false, error: String(e?.message ?? e) };
