@@ -38,13 +38,35 @@ jobs:
                   ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
                   ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
               run: |
-                  if [ -z "$ELEVENLABS_API_KEY" ]; then
+                  # Clips already saved in the repo for this voice + phrases? Reuse them.
+                  SIG="$(sha1sum tools/voice_es_ar.json | cut -c1-12)-${ELEVENLABS_VOICE_ID:-auto}"
+                  if [ -f voices-saved/index.json ] && grep -q "\"sig\": \"$SIG\"" voices-saved/index.json; then
+                    echo "Reusing saved ElevenLabs clips ($SIG)."
+                    mkdir -p public/voices/es-nat && cp voices-saved/* public/voices/es-nat/
+                    echo "done=true" >> "$GITHUB_OUTPUT"
+                  elif [ -z "$ELEVENLABS_API_KEY" ]; then
                     echo "No ElevenLabs key: using Piper."
                     echo "done=false" >> "$GITHUB_OUTPUT"
-                  else
-                    python tools/make_voices_elevenlabs.py public/voices/es-nat
+                  elif VOICE_SIG="$SIG" python tools/make_voices_elevenlabs.py public/voices/es-nat; then
                     echo "done=true" >> "$GITHUB_OUTPUT"
+                    echo "fresh=true" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "::warning::ElevenLabs failed; using the Piper voice instead."
+                    rm -rf public/voices/es-nat
+                    echo "done=false" >> "$GITHUB_OUTPUT"
                   fi
+            # Keep freshly generated ElevenLabs clips in the repo so later
+            # versions don't need the API (or a subscription) again.
+            - name: Save ElevenLabs clips to the repo
+              if: steps.eleven.outputs.fresh == 'true'
+              run: |
+                  rm -rf voices-saved && mkdir -p voices-saved
+                  cp public/voices/es-nat/* voices-saved/
+                  git config user.name "UTN ETS GPS bot"
+                  git config user.email "utn-ets-gps@users.noreply.github.com"
+                  git add voices-saved
+                  git commit -m "Guardar voces de ElevenLabs [skip ci]" || exit 0
+                  git push || echo "::warning::Could not save clips to the repo"
             - name: Download Spanish voice model
               if: steps.eleven.outputs.done != 'true'
               run: |

@@ -81,5 +81,6 @@ for key, text in phrases.items():
     print("ok", key)
     time.sleep(0.4)
 
-json.dump({"voice": f"elevenlabs:{voice_name}", "clips": sorted(phrases)},
+json.dump({"voice": f"elevenlabs:{voice_name}", "sig": os.environ.get("VOICE_SIG", ""),
+           "clips": sorted(phrases)},
           open(os.path.join(out_dir, "index.json"), "w"), indent=1)
