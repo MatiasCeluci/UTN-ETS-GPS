@@ -4,6 +4,13 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.5.0
+- **Resumen al terminar el viaje:** cuando entregás la carga aparece una pantalla con
+  el recorrido dibujado (salida, recargas, peajes y llegada), el pago, la XP, si
+  llegaste a tiempo, un recibo con peajes/multas y el neto, el tiempo de conducción,
+  parado y descansos (SIM o REAL), daño de la carga y desgaste del remolque, km
+  recorridos, velocidad máxima, paradas y combustible usado.
+
 ## Versión 1.4.0
 - **Banderas en el mapa:** bandera verde donde tenés que cargar y bandera roja donde
   tenés que entregar.

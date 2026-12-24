@@ -56,6 +56,7 @@ onMounted(async () => {
 
         <ClientOnly>
             <UpdateDialog />
+            <TripSummary />
         </ClientOnly>
     </UApp>
 </template>

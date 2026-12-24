@@ -137,6 +137,9 @@ function clearDiscordRpcState() {
     electronApi.clearDiscordRpc();
 }
 
+/** Last raw packet from the game (shared). */
+export const lastTelemetryPacket = shallowRef<TelemetryPacket | null>(null);
+
 export function useEtsTelemetry() {
     const { settings } = useSettings();
 
@@ -172,6 +175,8 @@ export function useEtsTelemetry() {
 
                 if (data) {
                     processData(data, onUpdate);
+                    // Raw packet for the trip recorder (end-of-trip summary).
+                    lastTelemetryPacket.value = data;
                 }
             } catch (e) {
                 console.error("Data error", e);
