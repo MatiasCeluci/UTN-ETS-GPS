@@ -12,7 +12,8 @@ API = "https://api.elevenlabs.io/v1"
 KEY = os.environ["ELEVENLABS_API_KEY"].strip()
 out_dir = sys.argv[1]
 os.makedirs(out_dir, exist_ok=True)
-phrases = json.load(open("tools/voice_es_natural.json", encoding="utf-8"))
+phrases_file = os.environ.get("VOICE_PHRASES", "tools/voice_es_ar.json")
+phrases = json.load(open(phrases_file, encoding="utf-8"))
 
 def req(path, body=None):
     data = json.dumps(body).encode() if body is not None else None
@@ -23,6 +24,7 @@ def req(path, body=None):
         return resp.read()
 
 def pick_voice():
+    """Configured voice, else the voice you added to "My voices", else Laura."""
     vid = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
     if vid:
         return vid, "configured"
@@ -31,18 +33,19 @@ def pick_voice():
     except Exception as e:
         print("could not list voices:", e)
         voices = []
-    def is_spanish(v):
-        labels = " ".join(str(x) for x in (v.get("labels") or {}).values()).lower()
-        text = f"{v.get('name','')} {labels} {v.get('description') or ''}".lower()
-        return any(w in text for w in ("spanish", "español", "espanol", "castilian",
-                                        "peninsular", "spain", "españa"))
-    def is_female(v):
-        return str((v.get("labels") or {}).get("gender", "")).lower() == "female"
-    spanish = [v for v in voices if is_spanish(v)]
-    spanish.sort(key=lambda v: (not is_female(v), v.get("category") == "premade"))
+    def text_of(v):
+        labels = " ".join(str(x) for x in (v.get("labels") or {}).values())
+        return f"{v.get('name','')} {labels} {v.get('description') or ''}".lower()
+    spanish_words = ("spanish", "español", "espanol", "argentin", "rioplat",
+                     "latin", "castilian", "spain", "méxic", "mexic")
+    added = [v for v in voices if v.get("category") != "premade"]
+    # Voices you added yourself come first; Spanish-sounding ones before others.
+    added.sort(key=lambda v: not any(w in text_of(v) for w in spanish_words))
+    if added:
+        return added[0]["voice_id"], added[0].get("name", "")
+    spanish = [v for v in voices if any(w in text_of(v) for w in spanish_words)]
     if spanish:
         return spanish[0]["voice_id"], spanish[0].get("name", "")
-    # Premade multilingual female voice (speaks Spanish with eleven_multilingual_v2).
     return "FGY2WhTYpPnrIDTdsKH5", "Laura (premade)"
 
 voice_id, voice_name = pick_voice()
