@@ -76,6 +76,10 @@ const jobState = reactive<JobState>({
     sourceCompanyName: "",
     specialJob: false,
     isPickup: false,
+    jobSourceCity: "",
+    jobSourceCompany: "",
+    jobDestCity: "",
+    jobDestCompany: "",
     trailerCoords: null as [number, number] | null,
     jobIncome: 0,
     jobType: "",
@@ -287,6 +291,10 @@ export function useEtsTelemetry() {
             specialJob,
             isPickup,
             trailerCoords,
+            sourceCity: jobSourceCity,
+            sourceCompany: jobSourceCompany,
+            destinationCity: jobDestCity,
+            destinationCompany: jobDestCompany,
         } = getJobState(data);
 
         Object.assign(jobState, {
@@ -305,6 +313,10 @@ export function useEtsTelemetry() {
             sourceCompanyName: sourceCompanyName,
             specialJob: specialJob,
             isPickup: isPickup,
+            jobSourceCity,
+            jobSourceCompany,
+            jobDestCity,
+            jobDestCompany,
             trailerCoords:
                 trailerCoords[0] !== 0 || trailerCoords[1] !== 0
                     ? trailerCoords

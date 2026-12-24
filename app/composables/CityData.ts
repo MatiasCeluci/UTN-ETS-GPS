@@ -120,6 +120,10 @@ export function useCityData() {
         trailerCoords,
         truckCoords,
         navDistance,
+        jobSourceCity,
+        jobSourceCompany,
+        jobDestCity,
+        jobDestCompany,
     } = useEtsTelemetry();
 
     async function fetchSafe<T>(url: string): Promise<T | null> {
@@ -274,25 +278,27 @@ export function useCityData() {
         return [];
     }
 
-    function findJobWaypoints(): [number, number][] {
-        if (!isLoaded.value) return [];
-
-        // Going to pick up the trailer: route to its exact position.
-        if (isPickup.value && trailerCoords.value) {
-            return [[trailerCoords.value[0], trailerCoords.value[1]]];
-        }
-
-        let cityCoords = getCityGeoCoordinates(destinationCity.value);
+    /**
+     * Coordinates of a company depot in a city. When `useNav` is set and the
+     * company has several depots there, the game's GPS distance rules out
+     * depots that are farther in a straight line than the road distance.
+     */
+    function findCompanyCoords(
+        cityId: string,
+        companyId: string,
+        useNav = false,
+    ): [number, number] | null {
+        if (!isLoaded.value || !cityId) return null;
+        const cityCoords = getCityGeoCoordinates(cityId);
         if (!cityCoords) {
-            console.warn(
-                `City Token not found in data: ${destinationCompany.value}`,
-            );
-            return [];
+            console.warn(`City Token not found in data: ${cityId}`);
+            return null;
+        }
+        if (!companiesData.value || !companyId) {
+            return [cityCoords[0], cityCoords[1]];
         }
 
-        if (!companiesData.value) return [];
-
-        const safeCompanyName = destinationCompany.value.toLowerCase().trim();
+        const safeCompanyName = companyId.toLowerCase().trim();
         let vanillaId: string | undefined = undefined;
 
         if (realCompanyModData.value) {
@@ -309,7 +315,6 @@ export function useCityData() {
 
         const companyCandidates = companiesData.value.features.filter((f) => {
             const p = f.properties;
-
             return (
                 p.poiType === "company" &&
                 p.sprite &&
@@ -319,25 +324,16 @@ export function useCityData() {
         });
 
         if (companyCandidates.length === 0) {
-            console.warn(
-                `Company not found in data ${destinationCompany.value}`,
-            );
-
-            return [[cityCoords[0], cityCoords[1]]];
+            console.warn(`Company not found in data ${companyId}`);
+            return [cityCoords[0], cityCoords[1]];
         }
-
-        let bestCandidate: GeoJsonFeature | null = null;
-        let minDistance = Infinity;
 
         const [cityLng, cityLat] = cityCoords;
 
-        // Same company can have several depots in a city. The game's own GPS
-        // distance tells which ones are possible: a depot farther in a
-        // straight line than the road distance can't be the target.
         let candidates = companyCandidates;
         const nav = navDistance.value ?? 0;
         const truck = truckCoords.value;
-        if (candidates.length > 1 && nav > 50 && truck) {
+        if (useNav && candidates.length > 1 && nav > 50 && truck) {
             const toWorld = (lng: number, lat: number) =>
                 settings.value.selectedGame === "ets2"
                     ? convertGeoToEts2(lng, lat)
@@ -353,27 +349,56 @@ export function useCityData() {
             if (possible.length > 0) candidates = possible;
         }
 
+        let bestCandidate: GeoJsonFeature | null = null;
+        let minDistance = Infinity;
         for (const candidate of candidates) {
             const [companyLng, companyLat] = candidate.geometry.coordinates;
-
-            const differenceX = companyLng - cityLng;
-            const differenceY = companyLat - cityLat;
-            const distance =
-                differenceX * differenceX + differenceY * differenceY;
-
+            const dx = companyLng - cityLng;
+            const dy = companyLat - cityLat;
+            const distance = dx * dx + dy * dy;
             if (distance < minDistance) {
                 minDistance = distance;
                 bestCandidate = candidate;
             }
         }
 
-        if (bestCandidate) {
-            const [finalLng, finalLat] = bestCandidate.geometry.coordinates;
+        if (!bestCandidate) return null;
+        const [finalLng, finalLat] = bestCandidate.geometry.coordinates;
+        return [finalLng, finalLat];
+    }
 
-            return [[finalLng, finalLat]];
+    function findJobWaypoints(): [number, number][] {
+        if (!isLoaded.value) return [];
+
+        // Going to pick up the trailer: route to its exact position.
+        if (isPickup.value && trailerCoords.value) {
+            return [[trailerCoords.value[0], trailerCoords.value[1]]];
         }
 
-        return [];
+        const coords = findCompanyCoords(
+            destinationCity.value,
+            destinationCompany.value,
+            true,
+        );
+        return coords ? [coords] : [];
+    }
+
+    /** Green flag = where to load, red flag = where to deliver. */
+    function getJobFlagCoords(): {
+        pickup: [number, number] | null;
+        delivery: [number, number] | null;
+    } {
+        if (!isLoaded.value) return { pickup: null, delivery: null };
+        const pickup = isPickup.value
+            ? (trailerCoords.value ??
+              findCompanyCoords(jobSourceCity.value, jobSourceCompany.value, true))
+            : null;
+        const delivery = findCompanyCoords(
+            jobDestCity.value,
+            jobDestCompany.value,
+            !isPickup.value,
+        );
+        return { pickup, delivery };
     }
 
     function findBusJobWaypoints(): [number, number][] {
@@ -545,6 +570,7 @@ export function useCityData() {
     return {
         scsCitiesData,
         mapScaleConfig,
+        getJobFlagCoords,
         yardsData,
         searchData,
         loadLocationData,

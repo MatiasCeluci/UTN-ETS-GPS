@@ -4,6 +4,15 @@ GPS para Euro Truck Simulator 2 / American Truck Simulator.
 Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares Muntean
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
+## Versión 1.4.0
+- **Banderas en el mapa:** bandera verde donde tenés que cargar y bandera roja donde
+  tenés que entregar.
+- **Ruta a la carga más confiable:** ahora también calcula la ruta hasta el lugar de
+  carga cuando el juego todavía no marcó el trabajo como "activo", y con remolque propio
+  (mercado de cargas) mientras la carga no esté puesta.
+- Preparado para voz de **ElevenLabs** (si se configura la clave, la voz se genera con
+  ElevenLabs; si no, sigue la voz natural actual).
+
 ## Versión 1.3.1
 - **Arreglo:** actualizar desde la PC daba un error ("spawn EACCES") al abrir el
   instalador. Ahora se abre bien y Windows pide permiso de administrador como siempre.

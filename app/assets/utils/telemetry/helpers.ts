@@ -131,7 +131,14 @@ export function getJobState(data: TelemetryPacket) {
     let cityTarget = "";
     let trailerCoords: [number, number] = [0, 0];
 
-    const hasActiveJob = data.specialEvents.onJob;
+    // Some setups only raise "onJob" after the cargo is loaded. If the game is
+    // already reporting a job (source and destination) whose cargo isn't loaded
+    // yet, treat it as active so the trip to the pickup gets routed too.
+    const hasJobInfo =
+        !!data.job?.citySourceId && !!data.job?.cityDestinationId;
+    const hasActiveJob =
+        data.specialEvents.onJob ||
+        (hasJobInfo && data.job.cargoLoaded === false);
     const activeJobType = data.specialEvents.activeJobType;
 
     const destinationCity = data.job.cityDestinationId;
@@ -157,9 +164,14 @@ export function getJobState(data: TelemetryPacket) {
     const isExternal =
         jobType === "external_contracts" || jobType === "external_market";
 
+    const loaded = data.job.cargoLoaded;
+    const isQuickJob = jobType === "quick_job";
     const isPickup =
         hasActiveJob &&
-        ((data.job.cargoLoaded === false && !isTrailerAttached) ||
+        !isQuickJob &&
+        (loaded === false ||
+            // Older telemetry without "cargoLoaded": no trailer hitched yet.
+            (loaded === undefined && !isTrailerAttached) ||
             (isExternal && isTrailerAvailable && !isTrailerAttached));
 
     if (isPickup) {
@@ -208,6 +220,10 @@ export function getJobState(data: TelemetryPacket) {
         companyTarget,
         trailerCoords,
         isPickup,
+        sourceCity,
+        sourceCompany,
+        destinationCity,
+        destinationCompany,
         income,
         remainingTime,
         initialDeliveryMinutes,

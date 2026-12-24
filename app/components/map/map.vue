@@ -87,8 +87,13 @@ const {
 const { settings: desktopSettings } = useDesktopSettings();
 
 // Map Areas Data
-const { loadLocationData, findDestinationCoords, mapScaleConfig, yardsData } =
-    useCityData();
+const {
+    loadLocationData,
+    findDestinationCoords,
+    mapScaleConfig,
+    yardsData,
+    getJobFlagCoords,
+} = useCityData();
 
 // Check Platform
 const { isElectron, isMobile, isWeb } = usePlatform();
@@ -583,6 +588,9 @@ onMounted(async () => {
         }
 
         map.value.on("zoomend", rememberNavZoom);
+        map.value.on("idle", () => {
+            if (!map.value?.getSource("job-flags")) updateJobFlags();
+        });
 
         map.value.on("click", async (e) => {
             const features = map.value!.queryRenderedFeatures(e.point, {
@@ -729,6 +737,101 @@ function rememberNavZoom(e: any) {
     if (!e?.originalEvent || !isNavigating.value || !map.value) return;
     updateGlobal("navZoom", Math.round(map.value.getZoom() * 100) / 100);
 }
+
+// ---- Job flags: green = where to load, red = where to deliver ----
+function makeFlagImage(color: string) {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d")!;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    // pole
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 7;
+    g.beginPath();
+    g.moveTo(14, 60);
+    g.lineTo(14, 6);
+    g.stroke();
+    g.strokeStyle = "#1f2937";
+    g.lineWidth = 3;
+    g.stroke();
+    // cloth
+    g.beginPath();
+    g.moveTo(15, 7);
+    g.lineTo(56, 18);
+    g.lineTo(15, 31);
+    g.closePath();
+    g.fillStyle = color;
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 4;
+    g.stroke();
+    g.fill();
+    return g.getImageData(0, 0, size, size);
+}
+
+function updateJobFlags() {
+    const m = map.value;
+    if (!m || !m.isStyleLoaded()) return;
+    if (!m.hasImage("flag-pickup")) {
+        m.addImage("flag-pickup", makeFlagImage("#22c55e"), { pixelRatio: 2 });
+    }
+    if (!m.hasImage("flag-delivery")) {
+        m.addImage("flag-delivery", makeFlagImage("#ef4444"), { pixelRatio: 2 });
+    }
+
+    const features: any[] = [];
+    if (hasActiveJob.value) {
+        const { pickup, delivery } = getJobFlagCoords();
+        if (pickup) {
+            features.push({
+                type: "Feature",
+                properties: { icon: "flag-pickup" },
+                geometry: { type: "Point", coordinates: pickup },
+            });
+        }
+        if (delivery) {
+            features.push({
+                type: "Feature",
+                properties: { icon: "flag-delivery" },
+                geometry: { type: "Point", coordinates: delivery },
+            });
+        }
+    }
+    const data = { type: "FeatureCollection", features } as any;
+
+    const src = m.getSource("job-flags") as any;
+    if (src) {
+        src.setData(data);
+    } else {
+        m.addSource("job-flags", { type: "geojson", data });
+        m.addLayer({
+            id: "job-flags",
+            type: "symbol",
+            source: "job-flags",
+            layout: {
+                "icon-image": ["get", "icon"],
+                "icon-anchor": "bottom-left",
+                "icon-offset": [-12, 0],
+                "icon-size": ["interpolate", ["linear"], ["zoom"], 6, 0.7, 12, 1.1],
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
+            },
+        });
+    }
+}
+
+watch(
+    [
+        hasActiveJob,
+        isPickup,
+        trailerCoords,
+        () => currentJobTarget.value,
+        () => settings.value.selectedGame,
+    ],
+    () => updateJobFlags(),
+);
 
 const isTrackSimHud = computed(
     () => (settings.value.hudStyle ?? "tracksim") === "tracksim",
