@@ -505,7 +505,14 @@ async function startWebServer() {
             res.status(503).json({ ok: false });
             return;
         }
-        win.webContents.send("speak", { text, lang, volume, clips });
+        const pack = String(req.body?.pack ?? "");
+        win.webContents.send("speak", {
+            text,
+            lang,
+            volume,
+            clips,
+            pack: /^[a-z-]{2,12}$/.test(pack) ? pack : undefined,
+        });
         res.json({ ok: true });
     });
 

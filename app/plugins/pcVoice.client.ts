@@ -13,10 +13,16 @@ export default defineNuxtPlugin(() => {
 
     let chain: Promise<void> = Promise.resolve();
     api.onSpeak(
-        (p: { text: string; lang: string; volume: number; clips?: string[] }) => {
+        (p: {
+            text: string;
+            lang: string;
+            volume: number;
+            clips?: string[];
+            pack?: string;
+        }) => {
             chain = chain.then(() =>
                 p.clips?.length
-                    ? playClipsLocal(p.clips, p.volume)
+                    ? playClipsLocal(p.clips, p.volume, p.pack)
                     : speakLocal(p.text, p.lang, p.volume),
             );
         },

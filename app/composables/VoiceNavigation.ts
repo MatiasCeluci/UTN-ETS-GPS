@@ -4,6 +4,7 @@ import {
     distanceClipKey,
     hasNaturalClips,
     loadNaturalVoice,
+    setVoicePack,
     speak,
     speakClips,
 } from "~/assets/utils/routing/voiceSpeaker";
@@ -84,12 +85,20 @@ export function useVoiceNavigation(options: {
         return t("voice.meters").replace("{n}", `${m}`);
     }
 
+    const pack = () => settings.value.voicePack ?? "es-ar-m";
+    if (pack() !== "system") setVoicePack(pack());
     loadNaturalVoice();
+    watch(pack, (p) => {
+        if (p !== "system") {
+            setVoicePack(p);
+            loadNaturalVoice();
+        }
+    });
 
-    /** True when the natural (recorded) Spanish voice should be used. */
+    /** True when a recorded voice pack should be used. */
     function useNatural(keys: string[]) {
         return (
-            (settings.value.voiceEngine ?? "natural") === "natural" &&
+            pack() !== "system" &&
             locale.value === "es" &&
             activeSettings.value.units !== "imperial" &&
             hasNaturalClips(keys)

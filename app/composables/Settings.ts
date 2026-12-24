@@ -212,6 +212,7 @@ export interface AppSettingsState {
     navZoom: number;
     gearOffset: number;
     voiceEngine: "natural" | "system";
+    voicePack: "es-ar-m" | "es-ar-f" | "es-nat" | "system";
     routeTimeMode: RouteTimeMode;
     uiScale: number;
     mapElFontScale: number;
@@ -263,6 +264,7 @@ const DEFAULT_SETTINGS: AppSettingsState = {
     navZoom: 11.4,
     gearOffset: -2,
     voiceEngine: "natural",
+    voicePack: "es-ar-m",
     routeTimeMode: "game",
     uiScale: 100,
     autoStartNav: false,

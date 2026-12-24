@@ -67,6 +67,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
             lang: string;
             volume: number;
             clips?: string[];
+            pack?: string;
         }) => void,
     ) => ipcRenderer.on("speak", (_event, payload) => callback(payload)),
 });

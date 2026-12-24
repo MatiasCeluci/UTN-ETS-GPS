@@ -36,7 +36,9 @@ const gearOffsetOptions = [
 ];
 
 const voiceEngineOptions = computed(() => [
-    { label: t("voiceUi.natural"), value: "natural" },
+    { label: "Nicolás", value: "es-ar-m" },
+    { label: "Gery", value: "es-ar-f" },
+    { label: t("voiceUi.spain"), value: "es-nat" },
     { label: t("voiceUi.system"), value: "system" },
 ]);
 
@@ -49,15 +51,17 @@ const voiceTestState = ref<"" | "ok" | "fail">("");
 
 async function testVoice() {
     voiceTestState.value = "";
-    const { speak, speakOnPc, loadNaturalVoice, hasNaturalClips, speakClips } =
+    const { speak, speakOnPc, loadNaturalVoice, hasNaturalClips, speakClips, setVoicePack } =
         await import("~/assets/utils/routing/voiceSpeaker");
+    const pack = settings.value.voicePack ?? "es-ar-m";
+    if (pack !== "system") setVoicePack(pack);
     const lang = settings.value.locale === "en" ? "en-US" : "es-ES";
     const text = t("voice.test");
     const isElectron = !!(window as any).electronAPI;
 
     await loadNaturalVoice();
     if (
-        (settings.value.voiceEngine ?? "natural") === "natural" &&
+        pack !== "system" &&
         settings.value.locale === "es" &&
         hasNaturalClips(["test"])
     ) {
@@ -283,8 +287,8 @@ function handlePanelEnter(el: Element, done: () => void, query: string) {
                             <SegmentedControl
                                 size="normal"
                                 :options="voiceEngineOptions"
-                                :model-value="settings.voiceEngine ?? 'natural'"
-                                @update:model-value="updateGlobal('voiceEngine', $event)"
+                                :model-value="settings.voicePack ?? 'es-ar-m'"
+                                @update:model-value="updateGlobal('voicePack', $event)"
                             />
                         </div>
 

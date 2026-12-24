@@ -313,9 +313,10 @@
         "testFail": "No llega a la PC",
         "phoneHint": "La voz sale por el parlante o los auriculares del celular.",
         "pcHint": "La voz sale por la PC (tus auriculares). El programa de la PC tiene que estar abierto.",
-        "engine": "Tipo de voz",
+        "engine": "Voz",
         "natural": "Natural",
-        "system": "Del sistema"
+        "system": "Sistema",
+        "spain": "Española"
     },
     "turn": {
         "start_route": "Seguí la ruta",

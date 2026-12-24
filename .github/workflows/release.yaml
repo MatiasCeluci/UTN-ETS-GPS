@@ -31,51 +31,13 @@ jobs:
               run: |
                   sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
                   pip install -q piper-tts
-            # If an ElevenLabs key is configured, use it for the voice.
-            - name: Generate clips with ElevenLabs
-              id: eleven
-              env:
-                  ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-                  ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
-              run: |
-                  # Clips already saved in the repo for this voice + phrases? Reuse them.
-                  SIG="$(sha1sum tools/voice_es_ar.json | cut -c1-12)-${ELEVENLABS_VOICE_ID:-auto}"
-                  if [ -f voices-saved/index.json ] && grep -q "\"sig\": \"$SIG\"" voices-saved/index.json; then
-                    echo "Reusing saved ElevenLabs clips ($SIG)."
-                    mkdir -p public/voices/es-nat && cp voices-saved/* public/voices/es-nat/
-                    echo "done=true" >> "$GITHUB_OUTPUT"
-                  elif [ -z "$ELEVENLABS_API_KEY" ]; then
-                    echo "No ElevenLabs key: using Piper."
-                    echo "done=false" >> "$GITHUB_OUTPUT"
-                  elif VOICE_SIG="$SIG" python tools/make_voices_elevenlabs.py public/voices/es-nat; then
-                    echo "done=true" >> "$GITHUB_OUTPUT"
-                    echo "fresh=true" >> "$GITHUB_OUTPUT"
-                  else
-                    echo "::warning::ElevenLabs failed; using the Piper voice instead."
-                    rm -rf public/voices/es-nat
-                    echo "done=false" >> "$GITHUB_OUTPUT"
-                  fi
-            # Keep freshly generated ElevenLabs clips in the repo so later
-            # versions don't need the API (or a subscription) again.
-            - name: Save ElevenLabs clips to the repo
-              if: steps.eleven.outputs.fresh == 'true'
-              run: |
-                  rm -rf voices-saved && mkdir -p voices-saved
-                  cp public/voices/es-nat/* voices-saved/
-                  git config user.name "UTN ETS GPS bot"
-                  git config user.email "utn-ets-gps@users.noreply.github.com"
-                  git add voices-saved
-                  git commit -m "Guardar voces de ElevenLabs [skip ci]" || exit 0
-                  git push || echo "::warning::Could not save clips to the repo"
             - name: Download Spanish voice model
-              if: steps.eleven.outputs.done != 'true'
               run: |
                   mkdir -p model
                   base=https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium
                   curl -sSfL -o model/es_ES-sharvard-medium.onnx "$base/es_ES-sharvard-medium.onnx"
                   curl -sSfL -o model/es_ES-sharvard-medium.onnx.json "$base/es_ES-sharvard-medium.onnx.json"
             - name: Generate clips
-              if: steps.eleven.outputs.done != 'true'
               run: python tools/make_voices.py model/es_ES-sharvard-medium.onnx public/voices/es-nat
             - uses: actions/upload-artifact@v4
               with:

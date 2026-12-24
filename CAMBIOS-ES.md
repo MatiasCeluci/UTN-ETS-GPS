@@ -5,8 +5,10 @@ Basado en [TruckNav-Sim](https://github.com/Rares-Muntean/TruckNav-Sim) de Rares
 (GPL-3.0). Esta versión modificada también es GPL-3.0.
 
 ## Versión 1.6.0
-- **Voz nueva de ElevenLabs:** la guía por voz ahora usa la voz elegida en ElevenLabs,
-  con frases en argentino ("Doblá a la derecha", "En la rotonda, agarrá la segunda salida").
+- **Voces argentinas de ElevenLabs:** dos voces nuevas para la guía, **Nicolás** (hombre,
+  por defecto) y **Gery** (mujer), con frases en argentino ("Doblá a la derecha",
+  "En la rotonda, agarrá la segunda salida"). Se eligen en Ajustes › Navegación › Voz,
+  junto a la voz española y la del sistema. También suenan en la PC.
 
 ## Versión 1.5.0
 - **Resumen al terminar el viaje:** cuando entregás la carga aparece una pantalla con

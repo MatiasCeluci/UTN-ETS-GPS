@@ -313,9 +313,10 @@
         "testFail": "PC not reachable",
         "phoneHint": "The voice plays on the phone speaker or headphones.",
         "pcHint": "The voice plays on the PC (your headset). The PC app must be open.",
-        "engine": "Voice type",
+        "engine": "Voice",
         "natural": "Natural",
-        "system": "System"
+        "system": "System",
+        "spain": "Spanish"
     },
     "turn": {
         "start_route": "Head on route",

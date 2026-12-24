@@ -181,13 +181,22 @@ export function clearSpeechQueue() {
 // ---------------------------------------------------------------------------
 // Natural voice: pre-recorded clips (generated at build time with Piper).
 // ---------------------------------------------------------------------------
-const NATURAL_BASE = "/voices/es-nat";
+// Voice packs: es-ar-m (Nicolás), es-ar-f (Gery), es-nat (Spanish, Piper).
+export const VOICE_PACKS = ["es-ar-m", "es-ar-f", "es-nat"] as const;
+let currentPack = "es-ar-m";
 let naturalClips: Set<string> | null = null;
 let naturalChecked: Promise<Set<string> | null> | null = null;
 
+export function setVoicePack(pack: string) {
+    if (!VOICE_PACKS.includes(pack as any) || pack === currentPack) return;
+    currentPack = pack;
+    naturalClips = null;
+    naturalChecked = null;
+}
+
 export function loadNaturalVoice(): Promise<Set<string> | null> {
     if (!naturalChecked) {
-        naturalChecked = fetch(`${NATURAL_BASE}/index.json`)
+        naturalChecked = fetch(`/voices/${currentPack}/index.json`)
             .then((r) => (r.ok ? r.json() : null))
             .then((j) => {
                 naturalClips = j?.clips ? new Set<string>(j.clips) : null;
@@ -217,9 +226,14 @@ function playOne(url: string, volume: number) {
 }
 
 /** Plays clips one after another on this device. */
-export async function playClipsLocal(keys: string[], volume = 1) {
+export async function playClipsLocal(
+    keys: string[],
+    volume = 1,
+    pack: string = currentPack,
+) {
+    const p = VOICE_PACKS.includes(pack as any) ? pack : currentPack;
     for (const k of keys) {
-        await playOne(`${NATURAL_BASE}/${k}.ogg`, volume);
+        await playOne(`/voices/${p}/${k}.ogg`, volume);
     }
 }
 
@@ -234,7 +248,7 @@ async function sendClipsToPc(pcIp: string, keys: string[], volume: number) {
             const res = await fetch(`http://${pcIp}:${port}/api/voice`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ clips: keys, volume }),
+                body: JSON.stringify({ clips: keys, volume, pack: currentPack }),
                 signal: ctrl.signal,
             });
             clearTimeout(timer);
